@@ -154,7 +154,7 @@ export function getFlexSizes(
   for (const column of columns) {
     if (!flexible.includes(column)) {
       remaining -= Math.max(
-        column.minWidth ?? 60,
+        column.minWidth ?? 40,
         Math.min(column.maxWidth ?? Number.MAX_SAFE_INTEGER, sizes[getColumnId(column)] ?? column.width ?? 150),
       );
     }

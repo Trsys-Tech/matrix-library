@@ -76,6 +76,7 @@ function DataTableContentInner<T extends object>(
   const viewportRef = React.useRef<HTMLDivElement>(null);
   const contentRef = React.useRef<HTMLDivElement>(null);
   const [viewportWidth, setViewportWidth] = React.useState(0);
+  const [viewportHeight, setViewportHeight] = React.useState(0);
   const [printing, setPrinting] = React.useState(false);
   const [columnDrag, setColumnDrag] = React.useState<{ sourceId: string; targetId: string } | null>(null);
   const [focusedCell, setFocusedCell] = React.useState<{ rowId: string; columnId: string } | null>(null);
@@ -223,7 +224,10 @@ function DataTableContentInner<T extends object>(
   React.useEffect(() => {
     const element = viewportRef.current;
     if (!element) return;
-    const resize = () => setViewportWidth(element.clientWidth);
+    const resize = () => {
+      setViewportWidth(element.clientWidth);
+      setViewportHeight(element.clientHeight);
+    };
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(element);
@@ -311,6 +315,8 @@ function DataTableContentInner<T extends object>(
       position: pinned ? "sticky" : "relative",
       insetInlineStart: pinned === "start" ? start : undefined,
       insetInlineEnd: pinned === "end" ? end : undefined,
+      borderInlineEnd: pinned === "start" && index === region.length - 1 ? "1px solid oklch(var(--mtx-gray-300))" : undefined,
+      borderInlineStart: pinned === "end" && index === 0 ? "1px solid oklch(var(--mtx-gray-300))" : undefined,
       zIndex: pinned ? 2 : undefined,
       background: pinned ? (header ? "oklch(var(--mtx-primary-50))" : "inherit") : undefined,
     };
@@ -487,6 +493,17 @@ function DataTableContentInner<T extends object>(
                 widths,
               }}
             />
+            {loading && overlayRows && !naturalHeight && (
+              <div className="mtx-sticky mtx-start-0 mtx-z-30 mtx-h-0" style={{ top: headerHeight }}>
+                <div
+                  role="status"
+                  className="mtx-absolute mtx-inset-x-0 mtx-flex mtx-items-center mtx-justify-center mtx-bg-gray-300/25 mtx-p-6 mtx-text-text-300"
+                  style={{ height: Math.max(0, viewportHeight - headerHeight) }}
+                >
+                  {loadingContent}
+                </div>
+              </div>
+            )}
             {(topRows.length > 0 || pinnedTopRowData.length > 0) && (
               <div
                 role="rowgroup"
@@ -528,20 +545,21 @@ function DataTableContentInner<T extends object>(
                 {pinnedBottomRowData.map((row, index) => renderRow(row, `__summary_bottom_${index}`, index, undefined, "bottom"))}
               </div>
             )}
+            {((loading && naturalHeight) || (!loading && !centerRows.length && !topRows.length && !bottomRows.length)) && (
+              <div
+                role="status"
+                style={overlayRows ? { top: headerHeight } : undefined}
+                className={cn(
+                  "mtx-flex mtx-items-center mtx-justify-center mtx-p-6 mtx-text-text-300",
+                  loading && "mtx-bg-gray-300/25",
+                  !loading && "mtx-sticky mtx-start-0",
+                  overlayRows && "mtx-absolute mtx-inset-x-0 mtx-bottom-0 mtx-z-30",
+                )}
+              >
+                {loading ? loadingContent : emptyContent}
+              </div>
+            )}
           </div>
-          {(loading || (!centerRows.length && !topRows.length && !bottomRows.length)) && (
-            <div
-              role="status"
-              style={overlayRows ? { top: headerHeight } : undefined}
-              className={cn(
-                "mtx-flex mtx-items-center mtx-justify-center mtx-p-6 mtx-text-text-300",
-                loading && "mtx-bg-gray-300/25",
-                overlayRows && "mtx-absolute mtx-inset-x-0 mtx-bottom-0 mtx-z-30",
-              )}
-            >
-              {loading ? loadingContent : emptyContent}
-            </div>
-          )}
         </div>
         {pagination && !isPrinting && (
           <DataTablePagination table={table} paginationPageSizeSelector={paginationPageSizeSelector} disabled={loading} />

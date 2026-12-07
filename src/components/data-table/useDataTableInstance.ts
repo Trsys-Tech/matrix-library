@@ -137,7 +137,7 @@ export function useDataTableInstance<T extends object>({
         header: typeof column.headerName === "string" ? column.headerName : getColumnId(column),
         accessorFn: (row: T, index: number) => getCellValue(row, column, rowIndices.get(row) ?? index),
         size: flexSizes[getColumnId(column)] ?? column.width ?? 150,
-        minSize: column.minWidth ?? 60,
+        minSize: column.minWidth ?? 40,
         maxSize: column.maxWidth,
         enableSorting: column.sortable !== false && (!!column.field || !!column.valueGetter),
         enableColumnFilter: !!column.filter,

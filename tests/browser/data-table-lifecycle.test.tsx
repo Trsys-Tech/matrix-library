@@ -22,6 +22,42 @@ function mount(content: React.ReactNode) {
   root.render(content);
 }
 
+test.each(["ltr", "rtl"] as const)("keeps the empty state in the viewport after scrolling in %s", async dir => {
+  const recover = vi.fn();
+  const render = (rowData: Item[]) => (
+    <DataTable dir={dir} style={{ height: 200, width: 240 }}>
+      <DataTableContent
+        rowData={rowData}
+        columnDefs={[
+          { field: "id", width: 300 },
+          { field: "name", width: 300 },
+        ]}
+        emptyContent={<button onClick={recover}>Clear filters</button>}
+      />
+    </DataTable>
+  );
+  mount(render([{ id: 1, name: "First" }]));
+  await expect.element(page.getByRole("gridcell", { name: "First" })).toBeInTheDocument();
+  const viewport = container.querySelector<HTMLElement>("[data-data-table-viewport]")!;
+  const scrollLeft = dir === "rtl" ? -300 : 300;
+  viewport.scrollLeft = scrollLeft;
+  await expect.poll(() => viewport.scrollLeft).toBe(scrollLeft);
+
+  root.render(render([]));
+  const action = page.getByRole("button", { name: "Clear filters" });
+  await expect.element(action).toBeInTheDocument();
+  const status = container.querySelector<HTMLElement>('[role="status"]')!;
+  const bounds = viewport.getBoundingClientRect();
+  expect(viewport.contains(status)).toBe(true);
+  expect(viewport.scrollLeft).toBe(scrollLeft);
+  expect(status.getBoundingClientRect().left).toBeCloseTo(bounds.left, 0);
+  expect(status.getBoundingClientRect().right).toBeCloseTo(bounds.right, 0);
+  expect(status.getBoundingClientRect().bottom).toBeLessThanOrEqual(bounds.bottom);
+  await action.click();
+  expect(recover).toHaveBeenCalledOnce();
+  expect(viewport.scrollLeft).toBe(scrollLeft);
+});
+
 test("scrolls rows below the header while keeping columns aligned", async () => {
   const ref = React.createRef<DataTableApi<Item>>();
   mount(
@@ -239,6 +275,7 @@ test("confines loading to the rows and disables dimmed header and pagination con
     await expect.element(control).toBeDisabled();
   }
   const overlay = container.querySelector('[role="status"]')!.getBoundingClientRect();
+  expect(container.querySelector("[data-data-table-viewport]")!.contains(container.querySelector('[role="status"]'))).toBe(true);
   const header = container.querySelector('[role="columnheader"][data-column-id="name"]')!.parentElement!;
   const pagination = container.querySelector('[aria-label="Next page"]')!.parentElement!;
   expect(overlay.top).toBeCloseTo(header.getBoundingClientRect().bottom, 0);
@@ -251,6 +288,42 @@ test("confines loading to the rows and disables dimmed header and pagination con
   for (const control of [sort, menu, next, size]) {
     await expect.element(control).toBeEnabled();
   }
+});
+
+test.each(["ltr", "rtl"] as const)("keeps the loading overlay over the visible rows after scrolling in %s", async dir => {
+  function Fixture() {
+    const [loading, setLoading] = React.useState(false);
+    return (
+      <>
+        <button onClick={() => setLoading(true)}>Start loading</button>
+        <DataTable dir={dir} style={{ height: 200, width: 240 }}>
+          <DataTableContent
+            rowData={Array.from({ length: 100 }, (_, id) => ({ id, name: `Item ${id}` }))}
+            columnDefs={[
+              { field: "id", width: 180 },
+              { field: "name", width: 180 },
+            ]}
+            loading={loading}
+          />
+        </DataTable>
+      </>
+    );
+  }
+  mount(<Fixture />);
+  await expect.element(page.getByRole("gridcell", { name: "Item 0" })).toBeInTheDocument();
+  const viewport = container.querySelector<HTMLElement>("[data-data-table-viewport]")!;
+  const scrollLeft = dir === "rtl" ? -80 : 80;
+  viewport.scrollTo(scrollLeft, 400);
+  await expect.poll(() => viewport.scrollTop).toBe(400);
+  await expect.poll(() => viewport.scrollLeft).toBe(scrollLeft);
+  await page.getByRole("button", { name: "Start loading" }).click();
+  await expect.element(page.getByRole("grid").getByRole("status")).toHaveTextContent("Loading…");
+  const overlay = viewport.querySelector('[role="status"]')!.getBoundingClientRect();
+  const bounds = viewport.getBoundingClientRect();
+  expect(overlay.top).toBeCloseTo(bounds.top + 40, 0);
+  expect(overlay.bottom).toBeCloseTo(bounds.bottom, 0);
+  expect(overlay.left).toBeCloseTo(bounds.left, 0);
+  expect(overlay.right).toBeCloseTo(bounds.right, 0);
 });
 
 const gestureColumns = [

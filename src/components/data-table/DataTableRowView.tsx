@@ -289,12 +289,7 @@ export function DataTableRowView<T extends object>({ data, rowId, index, row, pi
           className="mtx-border-b mtx-border-gray-200 mtx-bg-gray-50"
           style={{ width: totalWidth, minWidth: "100%" }}
         >
-          <div
-            role="gridcell"
-            id={panelId}
-            aria-colspan={visibleColumns.length + (showCheckboxes ? 1 : 0) + (showExpanders ? 1 : 0)}
-            className="mtx-p-4"
-          >
+          <div role="gridcell" id={panelId} aria-colspan={visibleColumns.length + (showCheckboxes ? 1 : 0) + (showExpanders ? 1 : 0)}>
             {renderSubComponent?.({ row, api })}
           </div>
         </div>

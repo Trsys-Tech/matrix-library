@@ -839,6 +839,42 @@ export const Virtualized: Story = {
   },
 };
 
+export const CustomEmptyContent: Story = {
+  render: () => (
+    <div className="mtx-h-96 mtx-p-4">
+      <DataTable>
+        <DataTableContent<Vehicle>
+          rowData={[]}
+          columnDefs={columns}
+          emptyContent={
+            <div className="mtx-space-y-1 mtx-text-center">
+              <p className="mtx-font-semibold">No vehicles found</p>
+              <p>Add a vehicle to see it here.</p>
+            </div>
+          }
+        />
+      </DataTable>
+    </div>
+  ),
+};
+
+export const PinnedColumns: Story = {
+  render: () => (
+    <div className="mtx-h-96 mtx-max-w-2xl mtx-p-4">
+      <DataTable>
+        <DataTableContent
+          rowData={rows}
+          columnDefs={columns.map(column => ({
+            ...column,
+            pinned: column.field === "make" ? "start" : column.field === "power" ? "end" : undefined,
+          }))}
+          getRowId={getVehicleRowId}
+        />
+      </DataTable>
+    </div>
+  ),
+};
+
 export const PrintLayout: Story = {
   parameters: { docs: { source: { code: storySources.PrintLayout } } },
   render: () => (
