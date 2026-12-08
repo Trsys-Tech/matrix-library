@@ -14,6 +14,8 @@ import { useDataTableInstance } from "./useDataTableInstance";
 import { DataTableHeader } from "./DataTableHeader";
 import { DataTablePagination } from "./DataTablePagination";
 import { DataTableRowView } from "./DataTableRowView";
+import { useDetailPresence } from "./useDetailPresence";
+import { useDetailReveal } from "./useDetailReveal";
 import { useDataTableColumnDrag } from "./useDataTableColumnDrag";
 import { useDataTableMotion } from "./useDataTableMotion";
 import { useDataTableApi, type DataTableRuntime } from "./useDataTableApi";
@@ -148,10 +150,12 @@ function DataTableContentInner<T extends object>(
   const isDetailExpanded = (row: DataTableRow<T>) => !!renderSubComponent && row.getCanExpand() && row.getIsExpanded();
   // Detail panels can have arbitrary height. Resume fixed-height virtualization when all visible panels close.
   const hasExpandedDetails = [...topRows, ...centerRows, ...bottomRows].some(isDetailExpanded);
-  const useVirtualRows = virtualize && !naturalHeight && !hasExpandedDetails;
+  const hasVisibleDetails = useDetailPresence(hasExpandedDetails);
+  const useVirtualRows = virtualize && !naturalHeight && !hasVisibleDetails;
   const topHeight = (topRows.length + pinnedTopRowData.length) * rowHeight;
   const bottomHeight = (bottomRows.length + pinnedBottomRowData.length) * rowHeight;
   const scrollMargin = headerHeight + topHeight;
+  const { requestReveal, reveal } = useDetailReveal(viewportRef, headerHeight, !naturalHeight);
   // This renderer opts out of React Compiler above; Virtual exposes a mutable measurement instance.
   // eslint-disable-next-line react-hooks/incompatible-library
   const virtualizer = useVirtualizer({
@@ -406,7 +410,8 @@ function DataTableContentInner<T extends object>(
         suppressClickEdit,
         editType,
         renderSubComponent,
-        isDetailExpanded,
+        requestReveal,
+        reveal,
       }}
     />
   );
@@ -521,6 +526,7 @@ function DataTableContentInner<T extends object>(
             {(topRows.length > 0 || pinnedTopRowData.length > 0) && (
               <div
                 role="rowgroup"
+                data-pinned-row-group="top"
                 ref={setRowGroupRef}
                 className="mtx-sticky mtx-z-20"
                 style={{ top: isPrinting ? undefined : headerHeight, position: isPrinting ? "relative" : "sticky" }}
@@ -552,6 +558,7 @@ function DataTableContentInner<T extends object>(
               <div
                 ref={setRowGroupRef}
                 role="rowgroup"
+                data-pinned-row-group="bottom"
                 className="mtx-sticky mtx-bottom-0 mtx-z-20"
                 style={{ position: isPrinting ? "relative" : "sticky" }}
               >

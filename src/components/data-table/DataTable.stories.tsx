@@ -930,7 +930,7 @@ export const ExpandableRows: Story = {
     await expect(canvas.getByRole("checkbox", { name: "Select row 1" })).toHaveAttribute("aria-checked", "false");
     await expect(canvas.queryByRole("button", { name: "Expand row 2" })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Close details" }));
-    await expect(canvas.queryByText("Tesla Model Y details")).not.toBeInTheDocument();
+    await waitFor(() => expect(canvas.queryByText("Tesla Model Y details")).not.toBeInTheDocument());
     await userEvent.tab();
     canvas.getByRole("button", { name: "Expand row 1" }).focus();
     await userEvent.keyboard("{Enter}");

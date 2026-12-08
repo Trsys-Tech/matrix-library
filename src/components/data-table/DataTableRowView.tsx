@@ -8,6 +8,7 @@ import { IconButton } from "../icon-botton/IconButton";
 import { Checkbox } from "../checkbox/Checkbox";
 import { getCellValue, setCellValue, toDateInputValue, parseDateInputValue } from "./dataTableModel";
 import { dataTableInputClass } from "./dataTableStyles";
+import { useDetailAnimation, useDetailPresence } from "./useDetailPresence";
 import type {
   DataTableApi,
   DataTableCellParams,
@@ -47,7 +48,8 @@ type DataTableRowViewProps<T extends object> = Pick<
   columnStyle: (column: Column<DataTableFeatures, T>, header?: boolean) => React.CSSProperties;
   handleCellKeyDown: (event: React.KeyboardEvent, row: DataTableRow<T>, column: Column<DataTableFeatures, T>) => void;
   editType: "cell" | "fullRow";
-  isDetailExpanded: (row: DataTableRow<T>) => boolean;
+  requestReveal: (rowId: string) => void;
+  reveal: (rowId: string, detail: HTMLElement) => void;
 };
 
 export function DataTableRowView<T extends object>({ data, rowId, index, row, pinned, ...view }: DataTableRowViewProps<T>) {
@@ -77,11 +79,25 @@ export function DataTableRowView<T extends object>({ data, rowId, index, row, pi
     suppressClickEdit,
     editType,
     renderSubComponent,
-    isDetailExpanded,
+    requestReveal,
+    reveal,
   } = view;
   const editing = edit?.rowId === rowId;
   const selected = row?.getIsSelected() ?? false;
-  const expanded = !!row && isDetailExpanded(row);
+  const canExpand = !!renderSubComponent && !!row && row.getCanExpand();
+  const expanded = canExpand && row.getIsExpanded();
+  const present = useDetailPresence(expanded, canExpand);
+  const detailRef = useDetailAnimation(expanded, present, !showExpanders);
+  React.useLayoutEffect(() => {
+    if (expanded && detailRef.current) reveal(rowId, detailRef.current);
+  }, [expanded, present, rowId, detailRef, reveal]);
+  const setDetailRef = React.useCallback(
+    (element: HTMLDivElement | null) => {
+      detailRef.current = element;
+      if (element) element.inert = !expanded;
+    },
+    [expanded, detailRef],
+  );
   const panelId = `${detailId}-${rowId}`;
   return (
     <React.Fragment key={rowId}>
@@ -124,14 +140,17 @@ export function DataTableRowView<T extends object>({ data, rowId, index, row, pi
             className="mtx-sticky mtx-start-0 mtx-z-10 mtx-flex mtx-shrink-0 mtx-items-center mtx-justify-center mtx-bg-inherit"
             style={{ width: expanderWidth }}
           >
-            {row?.getCanExpand() && (
+            {canExpand && (
               <IconButton
                 type="button"
                 size="sm"
                 aria-label={`${expanded ? "Collapse" : "Expand"} row ${rowId}`}
                 aria-expanded={expanded}
                 aria-controls={expanded ? panelId : undefined}
-                onClick={row.getToggleExpandedHandler()}
+                onClick={() => {
+                  if (!expanded && !pinned) requestReveal(rowId);
+                  row.getToggleExpandedHandler()();
+                }}
               >
                 {expanded ? <ChevronDown aria-hidden="true" /> : <ChevronRight aria-hidden="true" className="rtl:mtx-rotate-180" />}
               </IconButton>
@@ -281,16 +300,23 @@ export function DataTableRowView<T extends object>({ data, rowId, index, row, pi
           );
         })}
       </div>
-      {expanded && row && (
+      {present && row && (
         <div
           role="row"
+          ref={setDetailRef}
+          aria-hidden={!expanded || undefined}
           aria-rowindex={(displayedIndices.get(rowId) ?? index) + 3}
           data-expanded-row-id={rowId}
-          className="mtx-border-b mtx-border-gray-200 mtx-bg-gray-50"
+          className="mtx-bg-gray-50"
           style={{ width: totalWidth, minWidth: "100%" }}
         >
-          <div role="gridcell" id={panelId} aria-colspan={visibleColumns.length + (showCheckboxes ? 1 : 0) + (showExpanders ? 1 : 0)}>
-            {renderSubComponent?.({ row, api })}
+          <div
+            role="gridcell"
+            id={panelId}
+            className="mtx-flow-root mtx-min-h-0"
+            aria-colspan={visibleColumns.length + (showCheckboxes ? 1 : 0) + (showExpanders ? 1 : 0)}
+          >
+            <div className="mtx-border-b mtx-border-gray-200">{renderSubComponent?.({ row, api })}</div>
           </div>
         </div>
       )}
