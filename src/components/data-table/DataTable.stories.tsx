@@ -905,7 +905,7 @@ export const ExpandableRows: Story = {
           rowSelection={{ mode: "multiRow", enableClickSelection: true }}
           getRowCanExpand={row => row.original.electric}
           renderSubComponent={({ row }) => (
-            <div className="mtx-space-y-2">
+            <div className="mtx-space-y-2 mtx-p-4">
               <p className="mtx-font-bold">
                 {row.original.make} {row.original.model} details
               </p>

@@ -193,7 +193,14 @@ function DataTableContentInner<T extends object>(
     pagination,
     serverPagination: tableOptions?.manualPagination === true,
   };
-  const columnDragHandlers = useDataTableColumnDrag({ loading, runtime, viewportRef, contentRef, setColumnDrag });
+  const { handlers: columnDragHandlers, pointerDropCount } = useDataTableColumnDrag({
+    loading,
+    runtime,
+    viewportRef,
+    contentRef,
+    setColumnDrag,
+    onAlignedPointerDrop: alignment?.notifyPointerDrop,
+  });
   const api = useDataTableApi({ runtime, editRef, configRef, updateEdit, setPatches, contentRef, viewportRef, setPrinting });
   React.useImperativeHandle(forwardedRef, () => api, [api]);
 
@@ -301,7 +308,14 @@ function DataTableContentInner<T extends object>(
     visibleColumns.map(column => column.id),
   );
 
-  useDataTableMotion(viewportRef, JSON.stringify(centerRows.map(row => row.id)), JSON.stringify(visibleColumns.map(column => column.id)), isPrinting);
+  useDataTableMotion(
+    viewportRef,
+    JSON.stringify(centerRows.map(row => row.id)),
+    JSON.stringify(visibleColumns.map(column => column.id)),
+    isPrinting,
+    pointerDropCount + (alignment?.pointerDropCount ?? 0),
+    columnDrag !== null,
+  );
 
   const columnStyle = (column: Column<DataTableFeatures, T>, header = false): React.CSSProperties => {
     const pinned = isPrinting ? false : column.getIsPinned();

@@ -381,12 +381,7 @@ test.each([
   await expect.poll(size).toBe(widthBeforeLoading + 30);
 });
 
-test("clears an active pointer drag preview and discards the eventual drop", async () => {
-  const ref = React.createRef<DataTableApi<Item>>();
-  const setLoading = mountHeaderGestureTable(ref);
-  const name = page.getByRole("columnheader", { name: "Name" });
-  await expect.element(name).toBeInTheDocument();
-  const header = name.element();
+function columnDragPointer(header: Element) {
   const bounds = header.getBoundingClientRect();
   const x = bounds.left + bounds.width / 2;
   const dispatchPointer = (target: EventTarget, type: string, clientX: number) =>
@@ -401,21 +396,143 @@ test("clears an active pointer drag preview and discards the eventual drop", asy
         clientY: bounds.top + bounds.height / 2,
       }),
     );
+  return {
+    start: () => {
+      dispatchPointer(header, "pointerdown", x);
+      dispatchPointer(header, "pointermove", x + 10);
+    },
+    move: () => dispatchPointer(header, "pointermove", x + bounds.width),
+    drop: () => dispatchPointer(document, "pointerup", x + bounds.width),
+  };
+}
+
+test.each([false, true])("keeps the pointer preview through release with alignment %s", async aligned => {
+  const ref = React.createRef<DataTableApi<Item>>();
+  const order = (grid: Element, role: string) =>
+    Array.from(grid.querySelectorAll(`[role="${role}"][data-column-id]`), element => element.getAttribute("data-column-id"));
+  const releaseOrders: (string | null)[][] = [];
+  let recordRelease = false;
+  const table = (
+    <DataTable style={{ width: 400, height: 200 }}>
+      <DataTableContent ref={ref} rowData={gestureRows} columnDefs={gestureColumns} />
+    </DataTable>
+  );
+  mount(
+    <React.Profiler
+      id="column-drag"
+      onRender={() => {
+        const grid = container.querySelector('[role="grid"]');
+        if (recordRelease && grid) releaseOrders.push(order(grid, "columnheader"));
+      }}
+    >
+      {aligned ? (
+        <DataTableAlignment>
+          {table}
+          <DataTable style={{ width: 400, height: 200 }}>
+            <DataTableContent rowData={gestureRows} columnDefs={gestureColumns} />
+          </DataTable>
+        </DataTableAlignment>
+      ) : (
+        table
+      )}
+    </React.Profiler>,
+  );
+  const name = page.getByRole("grid").first().getByRole("columnheader", { name: "Name" });
+  await expect.element(name).toBeInTheDocument();
+  const grids = page
+    .getByRole("grid")
+    .all()
+    .map(grid => grid.element());
+  const columnAnimations = (grid: Element) =>
+    Array.from(grid.querySelectorAll('[role="columnheader"], [role="gridcell"]')).flatMap(element => element.getAnimations());
+  const pointer = columnDragPointer(name.element());
+  const capture = vi.spyOn(document.body, "setPointerCapture").mockImplementation(() => {});
+  const animate = Element.prototype.animate;
+  const motion = vi.spyOn(Element.prototype, "animate").mockImplementation(function (this: Element, frames, options) {
+    const animation = animate.call(this, frames, options);
+    // Keep drag motion in flight regardless of how long browser assertions take.
+    animation.effect?.updateTiming({ duration: 60_000 });
+    return animation;
+  });
+  try {
+    pointer.start();
+    await expect.element(name).toHaveAttribute("data-dragging", "true");
+    pointer.move();
+    await expect.poll(() => order(grids[0], "columnheader")).toEqual(["id", "name"]);
+    expect(columnAnimations(grids[0]).length).toBeGreaterThan(0);
+    if (aligned) expect(order(grids[1], "columnheader")).toEqual(["name", "id"]);
+
+    recordRelease = true;
+    motion.mockClear();
+    pointer.drop();
+    await expect.element(name).not.toHaveAttribute("data-dragging");
+    await expect.poll(() => grids.map(grid => order(grid, "columnheader"))).toEqual(grids.map(() => ["id", "name"]));
+    recordRelease = false;
+    expect(grids.map(grid => order(grid, "gridcell"))).toEqual(grids.map(() => ["id", "name"]));
+    expect(releaseOrders.length).toBeGreaterThan(0);
+    expect(releaseOrders).not.toContainEqual(["name", "id"]);
+    expect(motion).not.toHaveBeenCalled();
+    expect(grids.flatMap(columnAnimations)).toEqual([]);
+
+    ref.current!.table.setColumnOrder(["name", "id"]);
+    await expect.poll(() => grids.map(grid => order(grid, "columnheader"))).toEqual(grids.map(() => ["name", "id"]));
+    expect(grids.every(grid => columnAnimations(grid).length > 0)).toBe(true);
+  } finally {
+    capture.mockRestore();
+    motion.mockRestore();
+  }
+});
+
+test("animates the rollback when a controlled table rejects a pointer drop", async () => {
+  const ref = React.createRef<DataTableApi<Item>>();
+  const onColumnOrderChange = vi.fn();
+  mountHeaderGestureTable(ref, { state: { columnOrder: ["name", "id"] }, onColumnOrderChange });
+  const name = page.getByRole("columnheader", { name: "Name" });
+  await expect.element(name).toBeInTheDocument();
+  const pointer = columnDragPointer(name.element());
+  const headers = () => Array.from(container.querySelectorAll('[role="columnheader"][data-column-id]'));
+  const order = () => headers().map(element => element.getAttribute("data-column-id"));
+  const capture = vi.spyOn(document.body, "setPointerCapture").mockImplementation(() => {});
+  const motion = vi.spyOn(Element.prototype, "animate");
+  try {
+    pointer.start();
+    await expect.element(name).toHaveAttribute("data-dragging", "true");
+    pointer.move();
+    await expect.poll(order).toEqual(["id", "name"]);
+    for (const header of headers()) header.getAnimations().forEach(animation => animation.finish());
+
+    motion.mockClear();
+    pointer.drop();
+    await expect.poll(order).toEqual(["name", "id"]);
+    await expect.element(name).not.toHaveAttribute("data-dragging");
+    expect(onColumnOrderChange).toHaveBeenCalledOnce();
+    expect(motion.mock.contexts).toContain(headers()[1]);
+  } finally {
+    capture.mockRestore();
+    motion.mockRestore();
+  }
+});
+
+test("clears an active pointer drag preview and discards the eventual drop", async () => {
+  const ref = React.createRef<DataTableApi<Item>>();
+  const setLoading = mountHeaderGestureTable(ref);
+  const name = page.getByRole("columnheader", { name: "Name" });
+  await expect.element(name).toBeInTheDocument();
+  const pointer = columnDragPointer(name.element());
   const order = () => [...container.querySelectorAll("[role=columnheader]")].map(element => element.getAttribute("data-column-id"));
   // Synthetic pointer events have no browser-managed pointer to capture.
   const capture = vi.spyOn(document.body, "setPointerCapture").mockImplementation(() => {});
   try {
-    dispatchPointer(header, "pointerdown", x);
-    dispatchPointer(header, "pointermove", x + 10);
+    pointer.start();
     await expect.element(name).toHaveAttribute("data-dragging", "true");
-    dispatchPointer(header, "pointermove", x + bounds.width);
+    pointer.move();
     await expect.poll(order).toEqual(["id", "name"]);
     setLoading(true);
     await expect.poll(order).toEqual(["name", "id"]);
     await expect.element(name).not.toHaveAttribute("data-dragging");
     setLoading(false);
     await expect.element(page.getByRole("button", { name: "Sort Name" })).toBeEnabled();
-    dispatchPointer(document, "pointerup", x + bounds.width);
+    pointer.drop();
     expect(ref.current!.table.getVisibleLeafColumns().map(column => column.id)).toEqual(["name", "id"]);
   } finally {
     capture.mockRestore();

@@ -8,7 +8,7 @@ export default defineConfig({
     projects: [
       "./vitest.unit.config.ts",
       {
-        optimizeDeps: { include: ["react/jsx-dev-runtime", "react-hook-form"] },
+        optimizeDeps: { include: ["react/jsx-dev-runtime", "react-dom", "react-hook-form"] },
         test: {
           name: "storybook-browser",
           include: ["tests/browser/**/*.test.tsx"],
@@ -17,7 +17,7 @@ export default defineConfig({
         },
       },
       {
-        optimizeDeps: { include: ["react/jsx-dev-runtime"] },
+        optimizeDeps: { include: ["react/jsx-dev-runtime", "react-dom"] },
         plugins: [storybookTest({ configDir: fileURLToPath(new URL(".storybook", import.meta.url)) })],
         test: {
           name: "storybook",
