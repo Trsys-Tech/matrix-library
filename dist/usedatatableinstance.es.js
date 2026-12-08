@@ -81,7 +81,7 @@ function ne({
         header: typeof e.headerName == "string" ? e.headerName : o(e),
         accessorFn: (i, n) => $(i, e, d.get(i) ?? n),
         size: P[o(e)] ?? e.width ?? 150,
-        minSize: e.minWidth ?? 60,
+        minSize: e.minWidth ?? 40,
         maxSize: e.maxWidth,
         enableSorting: e.sortable !== !1 && (!!e.field || !!e.valueGetter),
         enableColumnFilter: !!e.filter,

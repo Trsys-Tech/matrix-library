@@ -1,84 +1,97 @@
-import { jsxs as z, jsx as l } from "react/jsx-runtime";
-import * as ie from "react";
-import { ChevronDown as re, ChevronRight as le } from "@trsys-tech/matrix-icons";
-import { cn as O } from "./utils.es.js";
-import { IconButton as se } from "./iconbutton.es.js";
-import { Checkbox as ne } from "./checkbox.es.js";
-import { getCellValue as B, parseDateInputValue as oe, toDateInputValue as de, setCellValue as ce } from "./datatablemodel.es.js";
-import { dataTableInputClass as me } from "./datatablestyles.es.js";
-function be({ data: o, rowId: i, index: g, row: a, pinned: y, ...P }) {
+import { jsxs as A, jsx as l } from "react/jsx-runtime";
+import * as N from "react";
+import { ChevronDown as de, ChevronRight as ce } from "@trsys-tech/matrix-icons";
+import { cn as G } from "./utils.es.js";
+import { IconButton as me } from "./iconbutton.es.js";
+import { Checkbox as ge } from "./checkbox.es.js";
+import { getCellValue as J, parseDateInputValue as ue, toDateInputValue as xe, setCellValue as pe } from "./datatablemodel.es.js";
+import { dataTableInputClass as fe } from "./datatablestyles.es.js";
+import { useDetailPresence as he, useDetailAnimation as ye } from "./usedetailpresence.es.js";
+function Ne({ data: d, rowId: a, index: u, row: i, pinned: f, ...M }) {
   const {
-    edit: c,
-    editRef: L,
-    updateEdit: D,
-    api: d,
-    table: q,
-    detailId: A,
-    displayedIndices: S,
-    rowSelection: N,
-    rowHeight: G,
-    totalWidth: R,
-    getRowClass: J,
-    rowClassRules: M,
-    onRowClick: Q,
-    showExpanders: b,
-    expanderWidth: K,
+    edit: m,
+    editRef: Q,
+    updateEdit: K,
+    api: c,
+    table: U,
+    detailId: X,
+    displayedIndices: T,
+    rowSelection: j,
+    rowHeight: Y,
+    totalWidth: V,
+    getRowClass: Z,
+    rowClassRules: _,
+    onRowClick: ee,
+    showExpanders: h,
+    expanderWidth: $,
     showCheckboxes: C,
-    visibleColumns: T,
-    definitionsById: U,
-    activeCell: j,
-    setFocusedCell: X,
-    columnStyle: Y,
-    handleCellKeyDown: Z,
-    suppressClickEdit: _,
-    editType: ee,
-    renderSubComponent: te,
-    isDetailExpanded: ae
-  } = P, v = c?.rowId === i, m = a?.getIsSelected() ?? !1, p = !!a && ae(a), w = `${A}-${i}`;
-  return /* @__PURE__ */ z(ie.Fragment, { children: [
-    /* @__PURE__ */ z(
+    visibleColumns: w,
+    definitionsById: te,
+    activeCell: F,
+    setFocusedCell: ae,
+    columnStyle: ie,
+    handleCellKeyDown: re,
+    suppressClickEdit: le,
+    editType: se,
+    renderSubComponent: I,
+    requestReveal: ne,
+    reveal: H
+  } = M, E = m?.rowId === a, g = i?.getIsSelected() ?? !1, k = !!I && !!i && i.getCanExpand(), s = k && i.getIsExpanded(), D = he(s, k), x = ye(s, D, !h);
+  N.useLayoutEffect(() => {
+    s && x.current && H(a, x.current);
+  }, [s, D, a, x, H]);
+  const oe = N.useCallback(
+    (e) => {
+      x.current = e, e && (e.inert = !s);
+    },
+    [s, x]
+  ), W = `${X}-${a}`;
+  return /* @__PURE__ */ A(N.Fragment, { children: [
+    /* @__PURE__ */ A(
       "div",
       {
         role: "row",
-        "aria-rowindex": (S.get(i) ?? g) + 2,
-        "aria-selected": N && a ? m : void 0,
-        "data-row-id": i,
-        "data-pinned": y,
-        "data-selected": m || void 0,
-        className: O(
+        "aria-rowindex": (T.get(a) ?? u) + 2,
+        "aria-selected": j && i ? g : void 0,
+        "data-row-id": a,
+        "data-pinned": f,
+        "data-selected": g || void 0,
+        className: G(
           "mtx-flex mtx-border-b mtx-border-gray-200 mtx-bg-gray-0 hover:mtx-bg-primary-25",
-          m && "mtx-bg-primary-25 hover:mtx-bg-primary-50",
-          y && "mtx-bg-gray-50",
-          J?.(o),
-          ...Object.entries(M ?? {}).filter(([, t]) => t(o)).map(([t]) => t)
+          g && "mtx-bg-primary-25 hover:mtx-bg-primary-50",
+          f && "mtx-bg-gray-50",
+          Z?.(d),
+          ...Object.entries(_ ?? {}).filter(([, e]) => e(d)).map(([e]) => e)
         ),
-        style: { height: G, width: R, minWidth: "100%" },
-        onClick: (t) => {
-          const u = t.target, e = u.closest("[data-row-selection-cell]");
-          u.closest("button,input,a,select,textarea,[data-row-action],[role=checkbox],[role=combobox]") || (a && N?.enableClickSelection && a.getCanSelect() && (a.getToggleSelectedHandler()({
-            target: { checked: e || t.ctrlKey || t.metaKey ? !m : !0 },
-            shiftKey: t.shiftKey,
-            nativeEvent: t.nativeEvent
-          }), !e && !t.ctrlKey && !t.metaKey && !t.shiftKey && q.setRowSelection({ [a.id]: !0 })), Q?.({ data: o, rowId: i, event: t, api: d }));
+        style: { height: Y, width: V, minWidth: "100%" },
+        onClick: (e) => {
+          const y = e.target, t = y.closest("[data-row-selection-cell]");
+          y.closest("button,input,a,select,textarea,[data-row-action],[role=checkbox],[role=combobox]") || (i && j?.enableClickSelection && i.getCanSelect() && (i.getToggleSelectedHandler()({
+            target: { checked: t || e.ctrlKey || e.metaKey ? !g : !0 },
+            shiftKey: e.shiftKey,
+            nativeEvent: e.nativeEvent
+          }), !t && !e.ctrlKey && !e.metaKey && !e.shiftKey && U.setRowSelection({ [i.id]: !0 })), ee?.({ data: d, rowId: a, event: e, api: c }));
         },
         children: [
-          b && /* @__PURE__ */ l(
+          h && /* @__PURE__ */ l(
             "div",
             {
               role: "gridcell",
               "data-row-expander-cell": "",
               className: "mtx-sticky mtx-start-0 mtx-z-10 mtx-flex mtx-shrink-0 mtx-items-center mtx-justify-center mtx-bg-inherit",
-              style: { width: K },
-              children: a?.getCanExpand() && /* @__PURE__ */ l(
-                se,
+              style: { width: $ },
+              children: k && /* @__PURE__ */ l(
+                me,
                 {
                   type: "button",
                   size: "sm",
-                  "aria-label": `${p ? "Collapse" : "Expand"} row ${i}`,
-                  "aria-expanded": p,
-                  "aria-controls": p ? w : void 0,
-                  onClick: a.getToggleExpandedHandler(),
-                  children: p ? /* @__PURE__ */ l(re, { "aria-hidden": "true" }) : /* @__PURE__ */ l(le, { "aria-hidden": "true", className: "rtl:mtx-rotate-180" })
+                  "aria-label": `${s ? "Collapse" : "Expand"} row ${a}`,
+                  "aria-expanded": s,
+                  "aria-controls": s ? W : void 0,
+                  onClick: () => {
+                    !s && !f && ne(a), i.getToggleExpandedHandler()();
+                  },
+                  children: s ? /* @__PURE__ */ l(de, { "aria-hidden": "true" }) : /* @__PURE__ */ l(ce, { "aria-hidden": "true", className: "rtl:mtx-rotate-180" })
                 }
               )
             }
@@ -89,121 +102,123 @@ function be({ data: o, rowId: i, index: g, row: a, pinned: y, ...P }) {
               role: "gridcell",
               "data-row-selection-cell": "",
               className: "mtx-sticky mtx-start-0 mtx-z-10 mtx-flex mtx-shrink-0 mtx-items-center mtx-justify-center mtx-bg-inherit",
-              style: { width: 44, insetInlineStart: K },
-              children: a && /* @__PURE__ */ l(
-                ne,
+              style: { width: 44, insetInlineStart: $ },
+              children: i && /* @__PURE__ */ l(
+                ge,
                 {
-                  "aria-label": `Select row ${i}`,
-                  checked: m,
-                  disabled: !a.getCanSelect(),
-                  onClick: (t) => a.getToggleSelectedHandler()({ target: { checked: !m }, shiftKey: t.shiftKey, nativeEvent: t.nativeEvent })
+                  "aria-label": `Select row ${a}`,
+                  checked: g,
+                  disabled: !i.getCanSelect(),
+                  onClick: (e) => i.getToggleSelectedHandler()({ target: { checked: !g }, shiftKey: e.shiftKey, nativeEvent: e.nativeEvent })
                 }
               )
             }
           ),
-          T.map((t, u) => {
-            const e = U.get(t.id), s = B(v ? c.draft : o, e, g), E = !!v && (!c.columnId || c.columnId === t.id) && (typeof e.editable == "function" ? e.editable(o) : e.editable) && (!!e.field || !!e.valueSetter), h = {
-              data: o,
-              value: s,
-              rowId: i,
-              rowIndex: g,
-              columnId: t.id,
-              api: d,
-              isEditing: !!v,
-              pinned: y
-            }, I = e.cellRenderer, V = e.cellEditor && typeof e.cellEditor != "string" ? e.cellEditor : void 0, $ = typeof e.cellEditor == "string" ? e.cellEditor : e.cellDataType === "number" ? "number" : e.cellDataType === "date" ? "date" : "text", F = e.cellEditor === "number" || e.cellDataType === "number", H = $ === "date" || !F && s instanceof Date, W = (r) => {
-              const n = L.current;
-              if (n)
+          w.map((e, y) => {
+            const t = te.get(e.id), n = J(E ? m.draft : d, t, u), R = !!E && (!m.columnId || m.columnId === e.id) && (typeof t.editable == "function" ? t.editable(d) : t.editable) && (!!t.field || !!t.valueSetter), b = {
+              data: d,
+              value: n,
+              rowId: a,
+              rowIndex: u,
+              columnId: e.id,
+              api: c,
+              isEditing: !!E,
+              pinned: f
+            }, z = t.cellRenderer, O = t.cellEditor && typeof t.cellEditor != "string" ? t.cellEditor : void 0, P = typeof t.cellEditor == "string" ? t.cellEditor : t.cellDataType === "number" ? "number" : t.cellDataType === "date" ? "date" : "text", B = t.cellEditor === "number" || t.cellDataType === "number", L = P === "date" || !B && n instanceof Date, q = (r) => {
+              const o = Q.current;
+              if (o)
                 try {
-                  const x = e.valueParser ? e.valueParser({ data: n.draft, oldValue: B(n.original, e, g), newValue: r }) : r, f = ce(n.draft, e, x), k = { ...n.parseErrors };
-                  delete k[t.id], D({
-                    ...n,
-                    draft: f,
-                    changes: { ...n.changes, [t.id]: x },
-                    parseErrors: k,
-                    errors: Object.values(k)
+                  const p = t.valueParser ? t.valueParser({ data: o.draft, oldValue: J(o.original, t, u), newValue: r }) : r, v = pe(o.draft, t, p), S = { ...o.parseErrors };
+                  delete S[e.id], K({
+                    ...o,
+                    draft: v,
+                    changes: { ...o.changes, [e.id]: p },
+                    parseErrors: S,
+                    errors: Object.values(S)
                   });
-                } catch (x) {
-                  const f = { ...n.parseErrors, [t.id]: x instanceof Error ? x.message : "Invalid value" };
-                  D({ ...n, parseErrors: f, errors: Object.values(f) });
+                } catch (p) {
+                  const v = { ...o.parseErrors, [e.id]: p instanceof Error ? p.message : "Invalid value" };
+                  K({ ...o, parseErrors: v, errors: Object.values(v) });
                 }
             };
             return /* @__PURE__ */ l(
               "div",
               {
                 role: "gridcell",
-                tabIndex: j.rowId === i && j.columnId === t.id ? 0 : -1,
-                "aria-colindex": u + 1 + (C ? 1 : 0) + (b ? 1 : 0),
-                "data-column-id": t.id,
-                "data-row-id": i,
-                "data-editing": E || void 0,
-                "data-row-action": e.suppressRowClick || t.id === "actions" || t.id === "action" ? "" : void 0,
-                "aria-readonly": !e.editable || !a,
-                "aria-invalid": E && c.errors.length > 0 || void 0,
-                className: O(
+                tabIndex: F.rowId === a && F.columnId === e.id ? 0 : -1,
+                "aria-colindex": y + 1 + (C ? 1 : 0) + (h ? 1 : 0),
+                "data-column-id": e.id,
+                "data-row-id": a,
+                "data-editing": R || void 0,
+                "data-row-action": t.suppressRowClick || e.id === "actions" || e.id === "action" ? "" : void 0,
+                "aria-readonly": !t.editable || !i,
+                "aria-invalid": R && m.errors.length > 0 || void 0,
+                className: G(
                   "mtx-flex mtx-min-w-0 mtx-items-center mtx-overflow-hidden mtx-px-3 focus:mtx-outline-none focus:mtx-ring-1 focus:mtx-ring-inset focus:mtx-ring-primary",
-                  e.align === "end" && "mtx-justify-end",
-                  typeof e.cellClass == "function" ? e.cellClass(h) : e.cellClass
+                  t.align === "end" && "mtx-justify-end",
+                  typeof t.cellClass == "function" ? t.cellClass(b) : t.cellClass
                 ),
-                style: Y(t),
-                onFocus: () => X((r) => r?.rowId === i && r.columnId === t.id ? r : { rowId: i, columnId: t.id }),
+                style: ie(e),
+                onFocus: () => ae((r) => r?.rowId === a && r.columnId === e.id ? r : { rowId: a, columnId: e.id }),
                 onKeyDown: (r) => {
-                  e.onKeyDown?.(r, h), a && Z(r, a, t);
+                  t.onKeyDown?.(r, b), i && re(r, i, e);
                 },
                 onDoubleClick: (r) => {
-                  a && !_ && !r.target.closest("button,a,input,select,[data-row-action]") && (ee === "fullRow" ? d.startEditingRow(i) : d.startEditingCell({ rowId: i, columnId: t.id }));
+                  i && !le && !r.target.closest("button,a,input,select,[data-row-action]") && (se === "fullRow" ? c.startEditingRow(a) : c.startEditingCell({ rowId: a, columnId: e.id }));
                 },
-                children: E ? V ? /* @__PURE__ */ l(
-                  V,
+                children: R ? O ? /* @__PURE__ */ l(
+                  O,
                   {
-                    ...h,
-                    errors: c.errors,
-                    onValueChange: W,
-                    commit: () => d.stopEditing(),
-                    cancel: () => d.stopEditing(!0)
+                    ...b,
+                    errors: m.errors,
+                    onValueChange: q,
+                    commit: () => c.stopEditing(),
+                    cancel: () => c.stopEditing(!0)
                   }
                 ) : /* @__PURE__ */ l(
                   "input",
                   {
-                    "aria-label": `Edit ${typeof e.headerName == "string" ? e.headerName : t.id}`,
-                    className: me,
-                    type: $,
-                    value: H ? de(s) : s == null ? "" : String(s),
-                    onChange: (r) => W(
-                      F ? r.target.value === "" ? null : Number(r.target.value) : H ? oe(r.target.value, s, e.cellDataType) : r.target.value
+                    "aria-label": `Edit ${typeof t.headerName == "string" ? t.headerName : e.id}`,
+                    className: fe,
+                    type: P,
+                    value: L ? xe(n) : n == null ? "" : String(n),
+                    onChange: (r) => q(
+                      B ? r.target.value === "" ? null : Number(r.target.value) : L ? ue(r.target.value, n, t.cellDataType) : r.target.value
                     )
                   }
-                ) : I ? /* @__PURE__ */ l(I, { ...h }) : e.valueFormatter ? e.valueFormatter({ data: o, value: s }) : /* @__PURE__ */ l("span", { className: "mtx-truncate", children: s instanceof Date ? s.toLocaleDateString() : String(s ?? "") })
+                ) : z ? /* @__PURE__ */ l(z, { ...b }) : t.valueFormatter ? t.valueFormatter({ data: d, value: n }) : /* @__PURE__ */ l("span", { className: "mtx-truncate", children: n instanceof Date ? n.toLocaleDateString() : String(n ?? "") })
               },
-              t.id
+              e.id
             );
           })
         ]
       }
     ),
-    p && a && /* @__PURE__ */ l(
+    D && i && /* @__PURE__ */ l(
       "div",
       {
         role: "row",
-        "aria-rowindex": (S.get(i) ?? g) + 3,
-        "data-expanded-row-id": i,
-        className: "mtx-border-b mtx-border-gray-200 mtx-bg-gray-50",
-        style: { width: R, minWidth: "100%" },
+        ref: oe,
+        "aria-hidden": !s || void 0,
+        "aria-rowindex": (T.get(a) ?? u) + 3,
+        "data-expanded-row-id": a,
+        className: "mtx-bg-gray-50",
+        style: { width: V, minWidth: "100%" },
         children: /* @__PURE__ */ l(
           "div",
           {
             role: "gridcell",
-            id: w,
-            "aria-colspan": T.length + (C ? 1 : 0) + (b ? 1 : 0),
-            className: "mtx-p-4",
-            children: te?.({ row: a, api: d })
+            id: W,
+            className: "mtx-flow-root mtx-min-h-0",
+            "aria-colspan": w.length + (C ? 1 : 0) + (h ? 1 : 0),
+            children: /* @__PURE__ */ l("div", { className: "mtx-border-b mtx-border-gray-200", children: I?.({ row: i, api: c }) })
           }
         )
       }
     )
-  ] }, i);
+  ] }, a);
 }
 export {
-  be as DataTableRowView
+  Ne as DataTableRowView
 };
 //# sourceMappingURL=datatablerowview.es.js.map

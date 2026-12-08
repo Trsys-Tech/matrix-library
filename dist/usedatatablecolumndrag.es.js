@@ -1,50 +1,61 @@
 import * as s from "react";
+import { flushSync as D } from "react-dom";
 import { moveDataTableColumn as I } from "./datatablemodel.es.js";
-function D({
-  loading: g,
-  runtime: o,
+function R({
+  loading: f,
+  runtime: c,
   viewportRef: i,
-  contentRef: f,
-  setColumnDrag: u
+  contentRef: p,
+  setColumnDrag: u,
+  onAlignedPointerDrop: g
 }) {
-  const d = s.useRef(null);
+  const [m, h] = s.useState(0), d = s.useRef(null);
   s.useLayoutEffect(() => {
-    g && d.current?.();
-  }, [g]);
+    f && d.current?.();
+  }, [f]);
   const l = s.useRef(null);
-  return {
+  return { handlers: {
     onBeforeDragStart: (e) => {
-      o.current.loading && e.preventDefault();
+      c.current.loading && e.preventDefault();
     },
-    onDragStart: (e, t) => {
-      d.current = () => t.actions.stop({ canceled: !0 });
+    onDragStart: (e, r) => {
+      d.current = () => r.actions.stop({ canceled: !0 });
       const n = e.operation.source?.data.columnId;
       if (typeof n != "string" || !e.nativeEvent?.type.startsWith("pointer")) return;
-      const c = o.current.table.getColumn(n)?.getIsPinned();
+      const a = c.current.table.getColumn(n)?.getIsPinned();
       l.current = {
         sourceId: n,
         targetId: n,
         scrollLeft: i.current?.scrollLeft ?? 0,
-        columns: Array.from(f.current?.querySelectorAll('[role="columnheader"][data-column-id]') ?? []).filter((r) => o.current.table.getColumn(r.dataset.columnId)?.getIsPinned() === c).map((r) => {
-          const a = r.getBoundingClientRect();
-          return { id: r.dataset.columnId, left: a.left, right: a.right };
+        columns: Array.from(p.current?.querySelectorAll('[role="columnheader"][data-column-id]') ?? []).filter((t) => c.current.table.getColumn(t.dataset.columnId)?.getIsPinned() === a).map((t) => {
+          const o = t.getBoundingClientRect();
+          return { id: t.dataset.columnId, left: o.left, right: o.right };
         })
       }, u({ sourceId: n, targetId: n });
     },
     onDragMove: (e) => {
-      const t = l.current;
-      if (!t || !e.to) return;
-      const n = o.current.table.getColumn(t.sourceId)?.getIsPinned(), c = e.to.x + (n ? 0 : (i.current?.scrollLeft ?? 0) - t.scrollLeft), r = t.columns.find((a) => c >= a.left && c <= a.right);
-      !r || r.id === t.targetId || (t.targetId = r.id, u({ sourceId: t.sourceId, targetId: r.id }));
+      const r = l.current;
+      if (!r || !e.to) return;
+      const n = c.current.table.getColumn(r.sourceId)?.getIsPinned(), a = e.to.x + (n ? 0 : (i.current?.scrollLeft ?? 0) - r.scrollLeft), t = r.columns.find((o) => a >= o.left && a <= o.right);
+      !t || t.id === r.targetId || (r.targetId = t.id, u({ sourceId: r.sourceId, targetId: t.id }));
     },
     onDragEnd: (e) => {
       d.current = null;
-      const { source: t, target: n } = e.operation, r = l.current?.targetId ?? n?.data.columnId;
-      !o.current.loading && !e.canceled && typeof t?.data.columnId == "string" && typeof r == "string" && I(o.current.table, t.data.columnId, r), l.current = null, u(null);
+      const { source: r, target: n } = e.operation, a = l.current, t = a?.targetId ?? n?.data.columnId, o = r?.data.columnId;
+      if (l.current = null, !c.current.loading && !e.canceled && typeof o == "string" && typeof t == "string") {
+        if (a) {
+          D(() => {
+            u(null), I(c.current.table, o, t) && g ? g() : h((y) => y + 1);
+          });
+          return;
+        }
+        I(c.current.table, o, t);
+      }
+      u(null);
     }
-  };
+  }, pointerDropCount: m };
 }
 export {
-  D as useDataTableColumnDrag
+  R as useDataTableColumnDrag
 };
 //# sourceMappingURL=usedatatablecolumndrag.es.js.map

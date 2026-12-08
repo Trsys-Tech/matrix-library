@@ -1,25 +1,27 @@
 import * as p from "react";
-function T(A, u, d, C) {
-  const m = p.useRef(), g = p.useRef();
+function B(L, d, a, T, g, A) {
+  const l = p.useRef(), h = p.useRef();
   p.useLayoutEffect(() => {
-    const e = A.current;
+    const e = L.current;
     if (!e) return;
-    const o = m.current;
-    if (o && o.rows === u && o.columns === d && o.scrollTop === e.scrollTop && o.scrollLeft === e.scrollLeft && o.animations.some((t) => t.playState === "running"))
+    const t = l.current, y = t && t.pointerDropCount !== g && (!t.isPreviewingColumns || t.columns === a);
+    if (y && (t.columnAnimations.forEach((o) => o.cancel()), t.columnAnimations = [], t.pointerDropCount = g), t && t.rows === d && t.columns === a && t.scrollTop === e.scrollTop && t.scrollLeft === e.scrollLeft && (t.rowAnimations.some((o) => o.playState === "running") || t.columnAnimations.some((o) => o.playState === "running"))) {
+      t.isPreviewingColumns = A;
       return;
-    const w = /* @__PURE__ */ new Map();
-    if (o)
-      for (const t of o.positions.keys())
-        t.isConnected && w.set(t, new DOMMatrix(getComputedStyle(t).transform));
-    o?.animations.forEach((t) => t.cancel());
-    const h = Array.from(
+    }
+    const b = /* @__PURE__ */ new Map();
+    if (t)
+      for (const o of t.positions.keys())
+        o.isConnected && b.set(o, new DOMMatrix(getComputedStyle(o).transform));
+    t?.rowAnimations.forEach((o) => o.cancel()), t?.columnAnimations.forEach((o) => o.cancel());
+    const w = Array.from(
       e.querySelectorAll('[role="row"][data-row-id], [role="gridcell"][data-column-id], [role="columnheader"][data-column-id]')
-    ).filter((t) => !t.closest("[data-exiting-row]")), a = new Map(h.map((t) => [t, t.getBoundingClientRect()])), b = [], L = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (o && !C && !L) {
-      const t = o.rows !== u, l = o.columns !== d;
-      if (t) {
-        g.current?.remove();
-        const s = e.getBoundingClientRect(), n = document.createElement("div");
+    ).filter((o) => !o.closest("[data-exiting-row]")), f = new Map(w.map((o) => [o, o.getBoundingClientRect()])), x = [], v = [], $ = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (t && !T && !$) {
+      const o = t.rows !== d, u = !y && t.columns !== a;
+      if (o) {
+        h.current?.remove();
+        const i = e.getBoundingClientRect(), n = document.createElement("div");
         n.setAttribute("aria-hidden", "true"), n.inert = !0, Object.assign(n.style, {
           position: "absolute",
           top: `${e.scrollTop}px`,
@@ -30,70 +32,71 @@ function T(A, u, d, C) {
           pointerEvents: "none",
           zIndex: "15"
         });
-        for (const [r, i] of o.rowCopies) {
-          if (a.has(r)) continue;
-          const c = o.positions.get(r);
-          i.setAttribute("data-exiting-row", ""), i.removeAttribute("id"), i.querySelectorAll("[id]").forEach((f) => f.removeAttribute("id")), Object.assign(i.style, {
+        for (const [r, s] of t.rowCopies) {
+          if (f.has(r)) continue;
+          const c = t.positions.get(r);
+          s.setAttribute("data-exiting-row", ""), s.removeAttribute("id"), s.querySelectorAll("[id]").forEach((m) => m.removeAttribute("id")), Object.assign(s.style, {
             position: "absolute",
             margin: "0",
             minWidth: "0",
             transform: "none",
-            top: `${c.top - s.top - e.clientTop}px`,
-            left: `${c.left - s.left - e.clientLeft}px`,
+            top: `${c.top - i.top - e.clientTop}px`,
+            left: `${c.left - i.left - e.clientLeft}px`,
             width: `${c.width}px`
-          }), n.append(i);
+          }), n.append(s);
         }
         if (n.childElementCount) {
-          e.append(n), g.current = n;
+          e.append(n), h.current = n;
           const r = Array.from(
             n.children,
-            (i) => i.animate([{ opacity: 1 }, { opacity: 0 }], {
+            (s) => s.animate([{ opacity: 1 }, { opacity: 0 }], {
               duration: 220,
               easing: "ease-out",
               fill: "forwards"
             })
           );
-          Promise.all(r.map((i) => i.finished)).then(() => n.remove());
+          Promise.all(r.map((s) => s.finished)).then(() => n.remove());
         }
       }
-      for (const s of h) {
-        const n = s.getAttribute("role") === "row";
-        if (!(n ? t : l) || s.hasAttribute("data-dragging")) continue;
-        const r = o.positions.get(s), i = a.get(s);
-        if (typeof s.animate != "function") continue;
-        const c = w.get(s), f = o.scrollTop === e.scrollTop && o.scrollLeft === e.scrollLeft, y = !n && r && f ? r.left - i.left + (c?.m41 ?? 0) : 0, x = n && r && f ? r.top - i.top + (c?.m42 ?? 0) : 0, v = Math.abs(y) >= 1 || Math.abs(x) >= 1;
-        if (!v && !n) continue;
-        const M = v ? [{ transform: `translate(${y}px, ${x}px)` }, { transform: "translate(0, 0)" }] : [{ opacity: r ? 0.6 : 0 }, { opacity: 1 }];
-        b.push(
-          s.animate(M, {
-            duration: 220,
-            easing: "ease-out"
-          })
-        );
+      for (const i of w) {
+        const n = i.getAttribute("role") === "row";
+        if (!(n ? o : u) || i.hasAttribute("data-dragging")) continue;
+        const r = t.positions.get(i), s = f.get(i);
+        if (typeof i.animate != "function") continue;
+        const c = b.get(i), m = t.scrollTop === e.scrollTop && t.scrollLeft === e.scrollLeft, C = !n && r && m ? r.left - s.left + (c?.m41 ?? 0) : 0, E = n && r && m ? r.top - s.top + (c?.m42 ?? 0) : 0, M = Math.abs(C) >= 1 || Math.abs(E) >= 1;
+        if (!M && !n) continue;
+        const R = M ? [{ transform: `translate(${C}px, ${E}px)` }, { transform: "translate(0, 0)" }] : [{ opacity: r ? 0.6 : 0 }, { opacity: 1 }], S = i.animate(R, {
+          duration: 220,
+          easing: "ease-out"
+        });
+        (n ? x : v).push(S);
       }
     }
-    m.current = {
-      rows: u,
-      columns: d,
+    l.current = {
+      rows: d,
+      columns: a,
+      pointerDropCount: g,
+      isPreviewingColumns: A,
       scrollTop: e.scrollTop,
       scrollLeft: e.scrollLeft,
-      positions: a,
-      animations: b,
+      positions: f,
+      rowAnimations: x,
+      columnAnimations: v,
       rowCopies: new Map(
-        h.filter((t) => {
-          const l = a.get(t), s = e.getBoundingClientRect();
-          return t.getAttribute("role") === "row" && l.bottom > s.top && l.top < s.bottom;
-        }).map((t) => [t, t.cloneNode(!0)])
+        w.filter((o) => {
+          const u = f.get(o), i = e.getBoundingClientRect();
+          return o.getAttribute("role") === "row" && u.bottom > i.top && u.top < i.bottom;
+        }).map((o) => [o, o.cloneNode(!0)])
       )
     };
   }), p.useEffect(
     () => () => {
-      m.current?.animations.forEach((e) => e.cancel()), g.current?.remove();
+      l.current?.rowAnimations.forEach((e) => e.cancel()), l.current?.columnAnimations.forEach((e) => e.cancel()), h.current?.remove();
     },
     []
   );
 }
 export {
-  T as useDataTableMotion
+  B as useDataTableMotion
 };
 //# sourceMappingURL=usedatatablemotion.es.js.map

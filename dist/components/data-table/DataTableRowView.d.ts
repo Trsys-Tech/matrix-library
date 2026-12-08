@@ -33,7 +33,8 @@ type DataTableRowViewProps<T extends object> = Pick<DataTableContentProps<T>, "r
     columnStyle: (column: Column<DataTableFeatures, T>, header?: boolean) => React.CSSProperties;
     handleCellKeyDown: (event: React.KeyboardEvent, row: DataTableRow<T>, column: Column<DataTableFeatures, T>) => void;
     editType: "cell" | "fullRow";
-    isDetailExpanded: (row: DataTableRow<T>) => boolean;
+    requestReveal: (rowId: string) => void;
+    reveal: (rowId: string, detail: HTMLElement) => void;
 };
 export declare function DataTableRowView<T extends object>({ data, rowId, index, row, pinned, ...view }: DataTableRowViewProps<T>): React.JSX.Element;
 export {};

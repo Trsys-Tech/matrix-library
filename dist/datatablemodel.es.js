@@ -92,7 +92,7 @@ function C(t, n, s) {
   let u = n, o = t.filter((e) => (e.flex ?? 0) > 0 && s[g(e)] === void 0);
   for (const e of t)
     o.includes(e) || (u -= Math.max(
-      e.minWidth ?? 60,
+      e.minWidth ?? 40,
       Math.min(e.maxWidth ?? Number.MAX_SAFE_INTEGER, s[g(e)] ?? e.width ?? 150)
     ));
   for (; o.length; ) {

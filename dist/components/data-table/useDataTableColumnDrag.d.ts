@@ -10,8 +10,12 @@ type DataTableColumnDragOptions<T extends object> = {
         sourceId: string;
         targetId: string;
     } | null>>;
+    onAlignedPointerDrop?: () => void;
 };
 type DataTableColumnDragHandlers = Pick<React.ComponentProps<typeof DragDropProvider>, "onBeforeDragStart" | "onDragStart" | "onDragMove" | "onDragEnd">;
-export declare function useDataTableColumnDrag<T extends object>({ loading, runtime, viewportRef, contentRef, setColumnDrag, }: DataTableColumnDragOptions<T>): DataTableColumnDragHandlers;
+export declare function useDataTableColumnDrag<T extends object>({ loading, runtime, viewportRef, contentRef, setColumnDrag, onAlignedPointerDrop, }: DataTableColumnDragOptions<T>): {
+    handlers: DataTableColumnDragHandlers;
+    pointerDropCount: number;
+};
 export {};
 //# sourceMappingURL=useDataTableColumnDrag.d.ts.map

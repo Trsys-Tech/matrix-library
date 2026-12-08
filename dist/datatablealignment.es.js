@@ -1,11 +1,14 @@
 import { jsx as m } from "react/jsx-runtime";
-import * as e from "react";
-import { DataTableAlignmentContext as c } from "./datatablecontext.es.js";
-function f({ children: o, initialState: n = {} }) {
-  const [t, s] = e.useState(n), a = e.useRef(/* @__PURE__ */ new Set()), r = e.useRef(/* @__PURE__ */ new WeakMap()), i = e.useMemo(() => ({ state: t, setState: s, viewports: a, synchronizedScrolls: r }), [t]);
-  return /* @__PURE__ */ m(c.Provider, { value: i, children: o });
+import * as t from "react";
+import { DataTableAlignmentContext as f } from "./datatablecontext.es.js";
+function C({ children: r, initialState: s = {} }) {
+  const [e, a] = t.useState(s), [o, i] = t.useState(0), n = t.useCallback(() => i((l) => l + 1), []), c = t.useRef(/* @__PURE__ */ new Set()), u = t.useRef(/* @__PURE__ */ new WeakMap()), p = t.useMemo(
+    () => ({ state: e, setState: a, pointerDropCount: o, notifyPointerDrop: n, viewports: c, synchronizedScrolls: u }),
+    [e, o, n]
+  );
+  return /* @__PURE__ */ m(f.Provider, { value: p, children: r });
 }
 export {
-  f as DataTableAlignment
+  C as DataTableAlignment
 };
 //# sourceMappingURL=datatablealignment.es.js.map
