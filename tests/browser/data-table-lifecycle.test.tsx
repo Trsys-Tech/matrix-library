@@ -22,6 +22,42 @@ function mount(content: React.ReactNode) {
   root.render(content);
 }
 
+test.each(["ltr", "rtl"] as const)("keeps the empty state in the viewport after scrolling in %s", async dir => {
+  const recover = vi.fn();
+  const render = (rowData: Item[]) => (
+    <DataTable dir={dir} style={{ height: 200, width: 240 }}>
+      <DataTableContent
+        rowData={rowData}
+        columnDefs={[
+          { field: "id", width: 300 },
+          { field: "name", width: 300 },
+        ]}
+        emptyContent={<button onClick={recover}>Clear filters</button>}
+      />
+    </DataTable>
+  );
+  mount(render([{ id: 1, name: "First" }]));
+  await expect.element(page.getByRole("gridcell", { name: "First" })).toBeInTheDocument();
+  const viewport = container.querySelector<HTMLElement>("[data-data-table-viewport]")!;
+  const scrollLeft = dir === "rtl" ? -300 : 300;
+  viewport.scrollLeft = scrollLeft;
+  await expect.poll(() => viewport.scrollLeft).toBe(scrollLeft);
+
+  root.render(render([]));
+  const action = page.getByRole("button", { name: "Clear filters" });
+  await expect.element(action).toBeInTheDocument();
+  const status = container.querySelector<HTMLElement>('[role="status"]')!;
+  const bounds = viewport.getBoundingClientRect();
+  expect(viewport.contains(status)).toBe(true);
+  expect(viewport.scrollLeft).toBe(scrollLeft);
+  expect(status.getBoundingClientRect().left).toBeCloseTo(bounds.left, 0);
+  expect(status.getBoundingClientRect().right).toBeCloseTo(bounds.right, 0);
+  expect(status.getBoundingClientRect().bottom).toBeLessThanOrEqual(bounds.bottom);
+  await action.click();
+  expect(recover).toHaveBeenCalledOnce();
+  expect(viewport.scrollLeft).toBe(scrollLeft);
+});
+
 test("scrolls rows below the header while keeping columns aligned", async () => {
   const ref = React.createRef<DataTableApi<Item>>();
   mount(
@@ -239,6 +275,7 @@ test("confines loading to the rows and disables dimmed header and pagination con
     await expect.element(control).toBeDisabled();
   }
   const overlay = container.querySelector('[role="status"]')!.getBoundingClientRect();
+  expect(container.querySelector("[data-data-table-viewport]")!.contains(container.querySelector('[role="status"]'))).toBe(true);
   const header = container.querySelector('[role="columnheader"][data-column-id="name"]')!.parentElement!;
   const pagination = container.querySelector('[aria-label="Next page"]')!.parentElement!;
   expect(overlay.top).toBeCloseTo(header.getBoundingClientRect().bottom, 0);
@@ -251,6 +288,42 @@ test("confines loading to the rows and disables dimmed header and pagination con
   for (const control of [sort, menu, next, size]) {
     await expect.element(control).toBeEnabled();
   }
+});
+
+test.each(["ltr", "rtl"] as const)("keeps the loading overlay over the visible rows after scrolling in %s", async dir => {
+  function Fixture() {
+    const [loading, setLoading] = React.useState(false);
+    return (
+      <>
+        <button onClick={() => setLoading(true)}>Start loading</button>
+        <DataTable dir={dir} style={{ height: 200, width: 240 }}>
+          <DataTableContent
+            rowData={Array.from({ length: 100 }, (_, id) => ({ id, name: `Item ${id}` }))}
+            columnDefs={[
+              { field: "id", width: 180 },
+              { field: "name", width: 180 },
+            ]}
+            loading={loading}
+          />
+        </DataTable>
+      </>
+    );
+  }
+  mount(<Fixture />);
+  await expect.element(page.getByRole("gridcell", { name: "Item 0" })).toBeInTheDocument();
+  const viewport = container.querySelector<HTMLElement>("[data-data-table-viewport]")!;
+  const scrollLeft = dir === "rtl" ? -80 : 80;
+  viewport.scrollTo(scrollLeft, 400);
+  await expect.poll(() => viewport.scrollTop).toBe(400);
+  await expect.poll(() => viewport.scrollLeft).toBe(scrollLeft);
+  await page.getByRole("button", { name: "Start loading" }).click();
+  await expect.element(page.getByRole("grid").getByRole("status")).toHaveTextContent("Loading…");
+  const overlay = viewport.querySelector('[role="status"]')!.getBoundingClientRect();
+  const bounds = viewport.getBoundingClientRect();
+  expect(overlay.top).toBeCloseTo(bounds.top + 40, 0);
+  expect(overlay.bottom).toBeCloseTo(bounds.bottom, 0);
+  expect(overlay.left).toBeCloseTo(bounds.left, 0);
+  expect(overlay.right).toBeCloseTo(bounds.right, 0);
 });
 
 const gestureColumns = [
@@ -308,12 +381,7 @@ test.each([
   await expect.poll(size).toBe(widthBeforeLoading + 30);
 });
 
-test("clears an active pointer drag preview and discards the eventual drop", async () => {
-  const ref = React.createRef<DataTableApi<Item>>();
-  const setLoading = mountHeaderGestureTable(ref);
-  const name = page.getByRole("columnheader", { name: "Name" });
-  await expect.element(name).toBeInTheDocument();
-  const header = name.element();
+function columnDragPointer(header: Element) {
   const bounds = header.getBoundingClientRect();
   const x = bounds.left + bounds.width / 2;
   const dispatchPointer = (target: EventTarget, type: string, clientX: number) =>
@@ -328,21 +396,143 @@ test("clears an active pointer drag preview and discards the eventual drop", asy
         clientY: bounds.top + bounds.height / 2,
       }),
     );
+  return {
+    start: () => {
+      dispatchPointer(header, "pointerdown", x);
+      dispatchPointer(header, "pointermove", x + 10);
+    },
+    move: () => dispatchPointer(header, "pointermove", x + bounds.width),
+    drop: () => dispatchPointer(document, "pointerup", x + bounds.width),
+  };
+}
+
+test.each([false, true])("keeps the pointer preview through release with alignment %s", async aligned => {
+  const ref = React.createRef<DataTableApi<Item>>();
+  const order = (grid: Element, role: string) =>
+    Array.from(grid.querySelectorAll(`[role="${role}"][data-column-id]`), element => element.getAttribute("data-column-id"));
+  const releaseOrders: (string | null)[][] = [];
+  let recordRelease = false;
+  const table = (
+    <DataTable style={{ width: 400, height: 200 }}>
+      <DataTableContent ref={ref} rowData={gestureRows} columnDefs={gestureColumns} />
+    </DataTable>
+  );
+  mount(
+    <React.Profiler
+      id="column-drag"
+      onRender={() => {
+        const grid = container.querySelector('[role="grid"]');
+        if (recordRelease && grid) releaseOrders.push(order(grid, "columnheader"));
+      }}
+    >
+      {aligned ? (
+        <DataTableAlignment>
+          {table}
+          <DataTable style={{ width: 400, height: 200 }}>
+            <DataTableContent rowData={gestureRows} columnDefs={gestureColumns} />
+          </DataTable>
+        </DataTableAlignment>
+      ) : (
+        table
+      )}
+    </React.Profiler>,
+  );
+  const name = page.getByRole("grid").first().getByRole("columnheader", { name: "Name" });
+  await expect.element(name).toBeInTheDocument();
+  const grids = page
+    .getByRole("grid")
+    .all()
+    .map(grid => grid.element());
+  const columnAnimations = (grid: Element) =>
+    Array.from(grid.querySelectorAll('[role="columnheader"], [role="gridcell"]')).flatMap(element => element.getAnimations());
+  const pointer = columnDragPointer(name.element());
+  const capture = vi.spyOn(document.body, "setPointerCapture").mockImplementation(() => {});
+  const animate = Element.prototype.animate;
+  const motion = vi.spyOn(Element.prototype, "animate").mockImplementation(function (this: Element, frames, options) {
+    const animation = animate.call(this, frames, options);
+    // Keep drag motion in flight regardless of how long browser assertions take.
+    animation.effect?.updateTiming({ duration: 60_000 });
+    return animation;
+  });
+  try {
+    pointer.start();
+    await expect.element(name).toHaveAttribute("data-dragging", "true");
+    pointer.move();
+    await expect.poll(() => order(grids[0], "columnheader")).toEqual(["id", "name"]);
+    expect(columnAnimations(grids[0]).length).toBeGreaterThan(0);
+    if (aligned) expect(order(grids[1], "columnheader")).toEqual(["name", "id"]);
+
+    recordRelease = true;
+    motion.mockClear();
+    pointer.drop();
+    await expect.element(name).not.toHaveAttribute("data-dragging");
+    await expect.poll(() => grids.map(grid => order(grid, "columnheader"))).toEqual(grids.map(() => ["id", "name"]));
+    recordRelease = false;
+    expect(grids.map(grid => order(grid, "gridcell"))).toEqual(grids.map(() => ["id", "name"]));
+    expect(releaseOrders.length).toBeGreaterThan(0);
+    expect(releaseOrders).not.toContainEqual(["name", "id"]);
+    expect(motion).not.toHaveBeenCalled();
+    expect(grids.flatMap(columnAnimations)).toEqual([]);
+
+    ref.current!.table.setColumnOrder(["name", "id"]);
+    await expect.poll(() => grids.map(grid => order(grid, "columnheader"))).toEqual(grids.map(() => ["name", "id"]));
+    expect(grids.every(grid => columnAnimations(grid).length > 0)).toBe(true);
+  } finally {
+    capture.mockRestore();
+    motion.mockRestore();
+  }
+});
+
+test("animates the rollback when a controlled table rejects a pointer drop", async () => {
+  const ref = React.createRef<DataTableApi<Item>>();
+  const onColumnOrderChange = vi.fn();
+  mountHeaderGestureTable(ref, { state: { columnOrder: ["name", "id"] }, onColumnOrderChange });
+  const name = page.getByRole("columnheader", { name: "Name" });
+  await expect.element(name).toBeInTheDocument();
+  const pointer = columnDragPointer(name.element());
+  const headers = () => Array.from(container.querySelectorAll('[role="columnheader"][data-column-id]'));
+  const order = () => headers().map(element => element.getAttribute("data-column-id"));
+  const capture = vi.spyOn(document.body, "setPointerCapture").mockImplementation(() => {});
+  const motion = vi.spyOn(Element.prototype, "animate");
+  try {
+    pointer.start();
+    await expect.element(name).toHaveAttribute("data-dragging", "true");
+    pointer.move();
+    await expect.poll(order).toEqual(["id", "name"]);
+    for (const header of headers()) header.getAnimations().forEach(animation => animation.finish());
+
+    motion.mockClear();
+    pointer.drop();
+    await expect.poll(order).toEqual(["name", "id"]);
+    await expect.element(name).not.toHaveAttribute("data-dragging");
+    expect(onColumnOrderChange).toHaveBeenCalledOnce();
+    expect(motion.mock.contexts).toContain(headers()[1]);
+  } finally {
+    capture.mockRestore();
+    motion.mockRestore();
+  }
+});
+
+test("clears an active pointer drag preview and discards the eventual drop", async () => {
+  const ref = React.createRef<DataTableApi<Item>>();
+  const setLoading = mountHeaderGestureTable(ref);
+  const name = page.getByRole("columnheader", { name: "Name" });
+  await expect.element(name).toBeInTheDocument();
+  const pointer = columnDragPointer(name.element());
   const order = () => [...container.querySelectorAll("[role=columnheader]")].map(element => element.getAttribute("data-column-id"));
   // Synthetic pointer events have no browser-managed pointer to capture.
   const capture = vi.spyOn(document.body, "setPointerCapture").mockImplementation(() => {});
   try {
-    dispatchPointer(header, "pointerdown", x);
-    dispatchPointer(header, "pointermove", x + 10);
+    pointer.start();
     await expect.element(name).toHaveAttribute("data-dragging", "true");
-    dispatchPointer(header, "pointermove", x + bounds.width);
+    pointer.move();
     await expect.poll(order).toEqual(["id", "name"]);
     setLoading(true);
     await expect.poll(order).toEqual(["name", "id"]);
     await expect.element(name).not.toHaveAttribute("data-dragging");
     setLoading(false);
     await expect.element(page.getByRole("button", { name: "Sort Name" })).toBeEnabled();
-    dispatchPointer(document, "pointerup", x + bounds.width);
+    pointer.drop();
     expect(ref.current!.table.getVisibleLeafColumns().map(column => column.id)).toEqual(["name", "id"]);
   } finally {
     capture.mockRestore();

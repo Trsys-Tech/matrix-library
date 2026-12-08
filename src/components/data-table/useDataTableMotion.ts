@@ -1,16 +1,26 @@
 import * as React from "react";
 
 /** Animate committed row/column order changes within the viewport. */
-export function useDataTableMotion(viewportRef: React.RefObject<HTMLDivElement>, rowOrder: string, columnOrder: string, isPrinting: boolean) {
+export function useDataTableMotion(
+  viewportRef: React.RefObject<HTMLDivElement>,
+  rowOrder: string,
+  columnOrder: string,
+  isPrinting: boolean,
+  pointerDropCount: number,
+  isPreviewingColumns: boolean,
+) {
   // Capture layout after each commit and animate retained elements when row or column order changes.
   // The virtualizer owns the outer row transform, so motion is applied to the inner row instead.
   const motionSnapshot = React.useRef<{
     rows: string;
     columns: string;
+    pointerDropCount: number;
+    isPreviewingColumns: boolean;
     scrollTop: number;
     scrollLeft: number;
     positions: Map<Element, DOMRect>;
-    animations: Animation[];
+    rowAnimations: Animation[];
+    columnAnimations: Animation[];
     rowCopies: Map<HTMLElement, HTMLElement>;
   }>();
   const exitLayer = React.useRef<HTMLDivElement>();
@@ -18,31 +28,44 @@ export function useDataTableMotion(viewportRef: React.RefObject<HTMLDivElement>,
     const viewport = viewportRef.current;
     if (!viewport) return;
     const previous = motionSnapshot.current;
+    // If release changes the previewed order, animate from the current visual positions.
+    const skipDropMotion =
+      previous && previous.pointerDropCount !== pointerDropCount && (!previous.isPreviewingColumns || previous.columns === columnOrder);
+    if (skipDropMotion) {
+      previous.columnAnimations.forEach(animation => animation.cancel());
+      previous.columnAnimations = [];
+      previous.pointerDropCount = pointerDropCount;
+    }
     if (
       previous &&
       previous.rows === rowOrder &&
       previous.columns === columnOrder &&
       previous.scrollTop === viewport.scrollTop &&
       previous.scrollLeft === viewport.scrollLeft &&
-      previous.animations.some(animation => animation.playState === "running")
-    )
+      (previous.rowAnimations.some(animation => animation.playState === "running") ||
+        previous.columnAnimations.some(animation => animation.playState === "running"))
+    ) {
+      previous.isPreviewingColumns = isPreviewingColumns;
       return;
+    }
     // Read the current visual offset before canceling an interrupted transition.
     const offsets = new Map<Element, DOMMatrix>();
     if (previous)
       for (const element of previous.positions.keys()) {
         if (element.isConnected) offsets.set(element, new DOMMatrix(getComputedStyle(element).transform));
       }
-    previous?.animations.forEach(animation => animation.cancel());
+    previous?.rowAnimations.forEach(animation => animation.cancel());
+    previous?.columnAnimations.forEach(animation => animation.cancel());
     const elements = Array.from(
       viewport.querySelectorAll<HTMLElement>('[role="row"][data-row-id], [role="gridcell"][data-column-id], [role="columnheader"][data-column-id]'),
     ).filter(element => !element.closest("[data-exiting-row]"));
     const positions = new Map(elements.map(element => [element, element.getBoundingClientRect()]));
-    const animations: Animation[] = [];
+    const rowAnimations: Animation[] = [];
+    const columnAnimations: Animation[] = [];
     const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if (previous && !isPrinting && !reducedMotion) {
       const rowsChanged = previous.rows !== rowOrder;
-      const columnsChanged = previous.columns !== columnOrder;
+      const animateColumns = !skipDropMotion && previous.columns !== columnOrder;
       if (rowsChanged) {
         exitLayer.current?.remove();
         const bounds = viewport.getBoundingClientRect();
@@ -92,7 +115,7 @@ export function useDataTableMotion(viewportRef: React.RefObject<HTMLDivElement>,
       }
       for (const element of elements) {
         const isRow = element.getAttribute("role") === "row";
-        if (!(isRow ? rowsChanged : columnsChanged) || element.hasAttribute("data-dragging")) continue;
+        if (!(isRow ? rowsChanged : animateColumns) || element.hasAttribute("data-dragging")) continue;
         const before = previous.positions.get(element);
         const after = positions.get(element)!;
         if (typeof element.animate !== "function") continue;
@@ -107,21 +130,23 @@ export function useDataTableMotion(viewportRef: React.RefObject<HTMLDivElement>,
         const frames = moved
           ? [{ transform: `translate(${x}px, ${y}px)` }, { transform: "translate(0, 0)" }]
           : [{ opacity: before ? 0.6 : 0 }, { opacity: 1 }];
-        animations.push(
-          element.animate(frames, {
-            duration: 220,
-            easing: "ease-out",
-          }),
-        );
+        const animation = element.animate(frames, {
+          duration: 220,
+          easing: "ease-out",
+        });
+        (isRow ? rowAnimations : columnAnimations).push(animation);
       }
     }
     motionSnapshot.current = {
       rows: rowOrder,
       columns: columnOrder,
+      pointerDropCount,
+      isPreviewingColumns,
       scrollTop: viewport.scrollTop,
       scrollLeft: viewport.scrollLeft,
       positions,
-      animations,
+      rowAnimations,
+      columnAnimations,
       rowCopies: new Map(
         elements
           .filter(element => {
@@ -135,7 +160,8 @@ export function useDataTableMotion(viewportRef: React.RefObject<HTMLDivElement>,
   });
   React.useEffect(
     () => () => {
-      motionSnapshot.current?.animations.forEach(animation => animation.cancel());
+      motionSnapshot.current?.rowAnimations.forEach(animation => animation.cancel());
+      motionSnapshot.current?.columnAnimations.forEach(animation => animation.cancel());
       exitLayer.current?.remove();
     },
     [],

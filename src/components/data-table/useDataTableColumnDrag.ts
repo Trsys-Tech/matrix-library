@@ -1,4 +1,5 @@
 import * as React from "react";
+import { flushSync } from "react-dom";
 import { DragDropProvider } from "@dnd-kit/react";
 import { moveDataTableColumn } from "./dataTableModel";
 import type { DataTableRuntime } from "./useDataTableApi";
@@ -9,6 +10,7 @@ type DataTableColumnDragOptions<T extends object> = {
   viewportRef: React.RefObject<HTMLDivElement>;
   contentRef: React.RefObject<HTMLDivElement>;
   setColumnDrag: React.Dispatch<React.SetStateAction<{ sourceId: string; targetId: string } | null>>;
+  onAlignedPointerDrop?: () => void;
 };
 
 type DataTableColumnDragHandlers = Pick<
@@ -22,7 +24,9 @@ export function useDataTableColumnDrag<T extends object>({
   viewportRef,
   contentRef,
   setColumnDrag,
-}: DataTableColumnDragOptions<T>): DataTableColumnDragHandlers {
+  onAlignedPointerDrop,
+}: DataTableColumnDragOptions<T>) {
+  const [pointerDropCount, setPointerDropCount] = React.useState(0);
   const cancelDrag = React.useRef<(() => void) | null>(null);
   React.useLayoutEffect(() => {
     if (loading) cancelDrag.current?.();
@@ -72,12 +76,24 @@ export function useDataTableColumnDrag<T extends object>({
       const { source, target } = event.operation;
       const drag = columnDragRef.current;
       const targetId = drag?.targetId ?? target?.data.columnId;
-      if (!runtime.current.loading && !event.canceled && typeof source?.data.columnId === "string" && typeof targetId === "string") {
-        moveDataTableColumn(runtime.current.table, source.data.columnId, targetId);
-      }
+      const sourceId = source?.data.columnId;
       columnDragRef.current = null;
+      if (!runtime.current.loading && !event.canceled && typeof sourceId === "string" && typeof targetId === "string") {
+        if (drag) {
+          // dnd-kit defers React updates, but TanStack's store can render the new order immediately.
+          // Clear the preview in the same commit so it cannot move the column a second time.
+          flushSync(() => {
+            setColumnDrag(null);
+            const moved = moveDataTableColumn(runtime.current.table, sourceId, targetId);
+            if (moved && onAlignedPointerDrop) onAlignedPointerDrop();
+            else setPointerDropCount(count => count + 1);
+          });
+          return;
+        }
+        moveDataTableColumn(runtime.current.table, sourceId, targetId);
+      }
       setColumnDrag(null);
     },
   };
-  return handlers;
+  return { handlers, pointerDropCount };
 }

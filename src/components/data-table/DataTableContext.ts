@@ -27,6 +27,8 @@ export type AlignmentState = Pick<DataTableState, "columnSizing" | "columnOrder"
 type AlignmentContextValue = {
   state: Partial<AlignmentState>;
   setState: React.Dispatch<React.SetStateAction<Partial<AlignmentState>>>;
+  pointerDropCount: number;
+  notifyPointerDrop: () => void;
   viewports: React.MutableRefObject<Set<HTMLDivElement>>;
   synchronizedScrolls: React.MutableRefObject<WeakMap<HTMLDivElement, number>>;
 };

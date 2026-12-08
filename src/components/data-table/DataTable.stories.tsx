@@ -839,6 +839,42 @@ export const Virtualized: Story = {
   },
 };
 
+export const CustomEmptyContent: Story = {
+  render: () => (
+    <div className="mtx-h-96 mtx-p-4">
+      <DataTable>
+        <DataTableContent<Vehicle>
+          rowData={[]}
+          columnDefs={columns}
+          emptyContent={
+            <div className="mtx-space-y-1 mtx-text-center">
+              <p className="mtx-font-semibold">No vehicles found</p>
+              <p>Add a vehicle to see it here.</p>
+            </div>
+          }
+        />
+      </DataTable>
+    </div>
+  ),
+};
+
+export const PinnedColumns: Story = {
+  render: () => (
+    <div className="mtx-h-96 mtx-max-w-2xl mtx-p-4">
+      <DataTable>
+        <DataTableContent
+          rowData={rows}
+          columnDefs={columns.map(column => ({
+            ...column,
+            pinned: column.field === "make" ? "start" : column.field === "power" ? "end" : undefined,
+          }))}
+          getRowId={getVehicleRowId}
+        />
+      </DataTable>
+    </div>
+  ),
+};
+
 export const PrintLayout: Story = {
   parameters: { docs: { source: { code: storySources.PrintLayout } } },
   render: () => (
@@ -869,7 +905,7 @@ export const ExpandableRows: Story = {
           rowSelection={{ mode: "multiRow", enableClickSelection: true }}
           getRowCanExpand={row => row.original.electric}
           renderSubComponent={({ row }) => (
-            <div className="mtx-space-y-2">
+            <div className="mtx-space-y-2 mtx-p-4">
               <p className="mtx-font-bold">
                 {row.original.make} {row.original.model} details
               </p>
@@ -894,7 +930,7 @@ export const ExpandableRows: Story = {
     await expect(canvas.getByRole("checkbox", { name: "Select row 1" })).toHaveAttribute("aria-checked", "false");
     await expect(canvas.queryByRole("button", { name: "Expand row 2" })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Close details" }));
-    await expect(canvas.queryByText("Tesla Model Y details")).not.toBeInTheDocument();
+    await waitFor(() => expect(canvas.queryByText("Tesla Model Y details")).not.toBeInTheDocument());
     await userEvent.tab();
     canvas.getByRole("button", { name: "Expand row 1" }).focus();
     await userEvent.keyboard("{Enter}");
