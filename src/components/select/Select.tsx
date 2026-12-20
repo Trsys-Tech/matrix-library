@@ -119,6 +119,7 @@ const SelectTrigger = React.forwardRef<React.ElementRef<typeof SelectPrimitive.T
           ref={setTriggerRef}
           className={cn(
             "mtx-group mtx-flex mtx-h-8 mtx-w-full mtx-items-center mtx-justify-between mtx-whitespace-nowrap mtx-rounded-sm mtx-border mtx-border-input mtx-bg-transparent mtx-px-3 mtx-py-2 mtx-text-xs mtx-ring-offset-background data-[placeholder]:mtx-text-muted-foreground hover:mtx-border hover:mtx-border-primary focus:mtx-border focus:mtx-border-primary focus:mtx-outline-none focus:mtx-ring focus:mtx-ring-primary-100 disabled:mtx-cursor-not-allowed disabled:mtx-bg-gray-100 disabled:mtx-text-text-300 disabled:mtx-border-none [&>span]:mtx-line-clamp-1 [&_svg]:disabled:mtx-text-text-300",
+            "aria-disabled:mtx-cursor-not-allowed aria-disabled:mtx-bg-gray-100 aria-disabled:mtx-text-text-300 aria-disabled:mtx-border-none aria-disabled:hover:mtx-bg-gray-100 aria-disabled:hover:mtx-border-none",
             className,
           )}
           disabled={disabled}
@@ -141,7 +142,9 @@ const SelectTrigger = React.forwardRef<React.ElementRef<typeof SelectPrimitive.T
           {loadError ? (
             <>
               <span className="mtx-sr-only">{children}</span>
-              <span className="mtx-truncate mtx-text-danger group-disabled:mtx-text-text-300">{loadErrorText}</span>
+              <span className="mtx-truncate mtx-text-danger group-disabled:mtx-text-text-300 group-aria-disabled:mtx-text-text-300">
+                {loadErrorText}
+              </span>
               <SelectPrimitive.Icon asChild>
                 <span
                   title={onRetry ? retryText : undefined}
@@ -154,7 +157,10 @@ const SelectTrigger = React.forwardRef<React.ElementRef<typeof SelectPrimitive.T
                   }}
                 >
                   <Refresh
-                    className={cn("mtx-size-5 !mtx-text-danger group-disabled:!mtx-text-text-300", loading && "mtx-animate-spin")}
+                    className={cn(
+                      "mtx-size-5 !mtx-text-danger group-disabled:!mtx-text-text-300 group-aria-disabled:!mtx-text-text-300",
+                      loading && "mtx-animate-spin",
+                    )}
                     aria-hidden="true"
                   />
                 </span>

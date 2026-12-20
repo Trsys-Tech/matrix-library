@@ -322,6 +322,7 @@ const MultiSelect = <T extends string | number>(
           }}
           className={cn(
             "mtx-group mtx-flex mtx-max-h-14 mtx-h-8 mtx-w-full mtx-items-center mtx-justify-between mtx-whitespace-nowrap mtx-rounded-sm mtx-border mtx-border-input mtx-bg-transparent mtx-px-3 mtx-py-1.5 mtx-text-sm mtx-ring-offset-background data-[placeholder]:mtx-text-muted-foreground hover:mtx-border hover:mtx-border-primary hover:mtx-bg-transparent focus:mtx-border focus:mtx-border-primary focus:mtx-outline-none focus:mtx-ring focus:mtx-ring-primary-100 disabled:mtx-cursor-not-allowed disabled:mtx-bg-gray-100 disabled:mtx-text-text-300 disabled:mtx-border-gray-100 [&>span]:mtx-line-clamp-1 [&_svg]:disabled:mtx-text-text-300",
+            "aria-disabled:mtx-cursor-not-allowed aria-disabled:mtx-bg-gray-100 aria-disabled:mtx-text-text-300 aria-disabled:mtx-border-gray-100 aria-disabled:hover:mtx-bg-gray-100 aria-disabled:hover:mtx-border-gray-100",
             !loadError && isWrapped && "mtx-h-auto mtx-max-h-fit",
             className,
           )}
@@ -338,7 +339,10 @@ const MultiSelect = <T extends string | number>(
                 }}
               >
                 <Refresh
-                  className={cn("mtx-size-5 !mtx-text-danger group-disabled:!mtx-text-text-300", loading && "mtx-animate-spin")}
+                  className={cn(
+                    "mtx-size-5 !mtx-text-danger group-disabled:!mtx-text-text-300 group-aria-disabled:!mtx-text-text-300",
+                    loading && "mtx-animate-spin",
+                  )}
                   aria-hidden="true"
                 />
               </span>
@@ -352,7 +356,9 @@ const MultiSelect = <T extends string | number>(
           }
         >
           {loadError ? (
-            <span className="mtx-truncate mtx-text-xs mtx-text-danger group-disabled:mtx-text-text-300">{loadErrorText}</span>
+            <span className="mtx-truncate mtx-text-xs mtx-text-danger group-disabled:mtx-text-text-300 group-aria-disabled:mtx-text-text-300">
+              {loadErrorText}
+            </span>
           ) : (
             <>
               {selectedValues.length > 0 ? (

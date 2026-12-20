@@ -57,6 +57,10 @@ test("combobox keeps the error visible and spins the refresh icon during a keybo
   const retry = page.getByTitle("Try again");
   await expect.element(trigger).toHaveTextContent("Loading...");
   await expect.element(retry).not.toBeInTheDocument();
+  const triggerElement = await trigger.element();
+  const disabledStyles = getComputedStyle(triggerElement);
+  const disabledBackground = disabledStyles.backgroundColor;
+  const disabledText = disabledStyles.color;
 
   root.render(<Example />);
   await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
@@ -72,6 +76,11 @@ test("combobox keeps the error visible and spins the refresh icon during a keybo
   await userEvent.keyboard("{Enter}");
   await expect.element(trigger).toHaveAttribute("aria-disabled", "true");
   await expect.element(trigger).toHaveFocus();
+  const retryStyles = getComputedStyle(triggerElement);
+  await expect.poll(() => retryStyles.backgroundColor).toBe(disabledBackground);
+  await expect.poll(() => retryStyles.color).toBe(disabledText);
+  expect(retryStyles.cursor).toBe("not-allowed");
+  expect(retryStyles.boxShadow).not.toBe("none");
   await userEvent.keyboard("{Enter} ");
   await expect.element(trigger).toHaveTextContent("Could not load fruit");
   expect((await trigger.element()).querySelectorAll("svg")).toHaveLength(1);
@@ -204,26 +213,30 @@ test("form adapters forward recovery and preserve values across retries", async 
     await expect.element(retry).toBeEnabled();
     const icon = await page.getByTitle(name).element();
     const trigger = icon.closest("button");
+    if (!trigger) throw new Error(`Missing trigger for ${name}`);
     const retryButton = (await retry.element()) as HTMLButtonElement;
-    expect(trigger?.contains(retryButton)).toBe(false);
+    expect(trigger.contains(retryButton)).toBe(false);
     expect(retryButton.tabIndex).toBe(-1);
     expect(getComputedStyle(retryButton).clip).toBe("rect(0px, 0px, 0px, 0px)");
     retryButton.click();
     expect(trigger).toBe(document.activeElement);
-    expect(trigger?.getAttribute("aria-expanded")).toBe("false");
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
 
     const callsBeforeLoading = onRetry.mock.calls.length;
     root.render(<Example retrying />);
     await expect.element(retry).toBeDisabled();
     expect(trigger).toBe(document.activeElement);
-    expect(trigger?.getAttribute("aria-disabled")).toBe("true");
-    expect(trigger?.querySelectorAll("svg")).toHaveLength(1);
+    expect(trigger.getAttribute("aria-disabled")).toBe("true");
+    const retryStyles = getComputedStyle(trigger);
+    expect(retryStyles.cursor).toBe("not-allowed");
+    expect(retryStyles.boxShadow).not.toBe("none");
+    expect(trigger.querySelectorAll("svg")).toHaveLength(1);
     expect(icon.querySelector("svg")?.classList.contains("mtx-animate-spin")).toBe(true);
     retryButton.click();
     (icon as HTMLElement).click();
     await userEvent.keyboard("{Enter} {ArrowDown}");
     expect(onRetry).toHaveBeenCalledTimes(callsBeforeLoading);
-    expect(trigger?.getAttribute("aria-expanded")).toBe("false");
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
 
     root.render(<Example />);
     await expect.element(retry).toBeEnabled();
