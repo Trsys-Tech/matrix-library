@@ -1,63 +1,71 @@
-import { jsx as e, jsxs as a } from "react/jsx-runtime";
-import { FormField as I, FormItem as j, FormLabel as v, FormControl as y, FormMessage as L } from "./form.es.js";
-import { Combobox as M } from "./combobox.es.js";
-const q = (s) => {
+import { jsx as o, jsxs as l } from "react/jsx-runtime";
+import { FormField as v, FormItem as w, FormLabel as E, FormControl as L, FormMessage as M } from "./form.es.js";
+import { Combobox as O } from "./combobox.es.js";
+const R = (t) => {
   const {
-    name: t,
+    name: s,
     control: m,
     clearable: n = !1,
     defaultValue: d,
-    disabled: r,
+    disabled: e,
     readOnly: i,
-    rules: p,
-    shouldUnregister: x,
+    rules: x,
+    shouldUnregister: p,
     label: b,
     options: c,
     loading: u,
-    loadingText: h,
-    emptyOptionsText: g,
-    showSearchInput: f,
-    placeholder: F,
-    slotProps: o,
-    required: C,
-    ...P
-  } = s;
-  return /* @__PURE__ */ e(
-    I,
+    loadError: h,
+    loadErrorText: g,
+    onRetry: F,
+    retryText: f,
+    loadingText: C,
+    emptyOptionsText: P,
+    showSearchInput: y,
+    placeholder: T,
+    slotProps: r,
+    required: I,
+    ...j
+  } = t;
+  return /* @__PURE__ */ o(
+    v,
     {
       control: m,
-      name: t,
+      name: s,
       defaultValue: d,
-      disabled: r,
-      rules: p,
-      shouldUnregister: x,
-      render: ({ field: l }) => /* @__PURE__ */ a(j, { ...P, children: [
-        /* @__PURE__ */ a(v, { ...o?.formLabelProps ?? {}, children: [
+      disabled: e,
+      rules: x,
+      shouldUnregister: p,
+      render: ({ field: a }) => /* @__PURE__ */ l(w, { ...j, children: [
+        /* @__PURE__ */ l(E, { ...r?.formLabelProps ?? {}, children: [
           b,
-          C && /* @__PURE__ */ e("span", { className: "mtx-text-danger mtx-text-sm mtx-leading-4", children: "*" })
+          I && /* @__PURE__ */ o("span", { className: "mtx-text-danger mtx-text-sm mtx-leading-4", children: "*" })
         ] }),
-        /* @__PURE__ */ e(y, { children: /* @__PURE__ */ e(
-          M,
+        /* @__PURE__ */ o(L, { children: /* @__PURE__ */ o(
+          O,
           {
             options: c,
-            value: l.value,
-            onValueChange: l.onChange,
+            value: a.value,
+            onValueChange: a.onChange,
             loading: u,
-            loadingText: h,
-            emptyOptionsText: g,
-            placeholder: F,
-            disabled: r || i,
-            showSearchInput: f,
+            loadingText: C,
+            loadError: h,
+            loadErrorText: g,
+            onRetry: F,
+            retryText: f,
+            emptyOptionsText: P,
+            placeholder: T,
+            disabled: e || i,
+            showSearchInput: y,
             clearable: n,
-            ...o?.comboboxProps ?? {}
+            ...r?.comboboxProps ?? {}
           }
         ) }),
-        /* @__PURE__ */ e(L, { ...o?.formMessageProps ?? {} })
+        /* @__PURE__ */ o(M, { ...r?.formMessageProps ?? {} })
       ] })
     }
   );
 };
 export {
-  q as FormCombobox
+  R as FormCombobox
 };
 //# sourceMappingURL=formcombobox.es.js.map

@@ -1,13 +1,13 @@
 import { jsxs as e, jsx as r } from "react/jsx-runtime";
-import * as C from "react";
-import { Calendar as D } from "@trsys-tech/matrix-icons";
+import * as D from "react";
+import { Calendar as R } from "@trsys-tech/matrix-icons";
 import { cn as x } from "./utils.es.js";
-import { Calendar as R } from "./calendar.es.js";
-import { toCalendarDateRange as N, toDateOnlyRange as O } from "./datevalue.es.js";
-import { Button as P } from "./button.es.js";
-import { Popover as j, PopoverTrigger as k, PopoverContent as $ } from "./popover.es.js";
+import { Calendar as N } from "./calendar.es.js";
+import { toCalendarDateRange as O, toDateOnlyRange as P } from "./datevalue.es.js";
+import { Button as j } from "./button.es.js";
+import { Popover as k, PopoverTrigger as $, PopoverContent as B } from "./popover.es.js";
 import { format as o } from "./format.es.js";
-const z = ({
+const A = ({
   formatStr: m,
   selected: l,
   placeholder: s,
@@ -20,21 +20,22 @@ const z = ({
   onSelect: y,
   disabled: g,
   disabledDates: h,
-  ...b
+  id: b,
+  ...w
 }) => {
-  const [w, M] = C.useState(!1), t = N(l), a = !!(t?.from || t?.to), v = (n) => {
-    y?.(O(n));
+  const [M, v] = D.useState(!1), t = O(l), a = !!(t?.from || t?.to), C = (n) => {
+    y?.(P(n));
   };
   return /* @__PURE__ */ e(
-    j,
+    k,
     {
-      open: w,
+      open: M,
       onOpenChange: (n) => {
-        M(n);
+        v(n);
       },
       children: [
-        /* @__PURE__ */ r(k, { asChild: !0, children: /* @__PURE__ */ e(
-          P,
+        /* @__PURE__ */ r($, { asChild: !0, children: /* @__PURE__ */ e(
+          j,
           {
             variant: "text",
             className: x(
@@ -45,6 +46,7 @@ const z = ({
             "aria-label": a ? `Selected date: ${t?.from ? o(t.from, m ?? "yyyy/MM/dd") : ""} - ${t?.to ? o(t.to, m ?? "yyyy/MM/dd") : ""}` : s,
             disabled: g,
             type: "button",
+            id: b,
             children: [
               a ? /* @__PURE__ */ e("div", { className: "mtx-flex mtx-flex-row mtx-gap-1 mtx-flex-1 mtx-justify-items-start", children: [
                 /* @__PURE__ */ e("span", { children: [
@@ -59,22 +61,22 @@ const z = ({
                   t?.to ? o(t.to, m ?? "yyyy/MM/dd") : "-"
                 ] })
               ] }) : /* @__PURE__ */ r("span", { children: s ?? "Pick a Range" }),
-              /* @__PURE__ */ r(D, { className: "mtx-mr-2 mtx-h-5 mtx-w-4 mtx-ms-auto" })
+              /* @__PURE__ */ r(R, { className: "mtx-mr-2 mtx-h-5 mtx-w-4 mtx-ms-auto" })
             ]
           }
         ) }),
-        /* @__PURE__ */ r($, { className: "mtx-w-auto mtx-p-0", align: "start", children: /* @__PURE__ */ r(
-          R,
+        /* @__PURE__ */ r(B, { className: "mtx-w-auto mtx-p-0", align: "start", children: /* @__PURE__ */ r(
+          N,
           {
             defaultMonth: t?.from,
             startMonth: new Date(2e3, 0, 1),
             endMonth: new Date((/* @__PURE__ */ new Date()).getFullYear() + 2, 11, 31),
-            ...b,
+            ...w,
             mode: "range",
             selected: t,
             className: x(p, "md:mtx-max-w-full md:mtx-w-[36rem]"),
             numberOfMonths: 2,
-            onSelect: v,
+            onSelect: C,
             disabled: h
           }
         ) })
@@ -83,6 +85,6 @@ const z = ({
   );
 };
 export {
-  z as DesktopDateRangePicker
+  A as DesktopDateRangePicker
 };
 //# sourceMappingURL=desktopdaterangepicker.es.js.map

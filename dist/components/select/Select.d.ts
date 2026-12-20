@@ -2,7 +2,7 @@ import { SelectValueProps, SelectGroupProps } from '@radix-ui/react-select';
 import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
 declare const Select: {
-    ({ onValueChange, value, ...props }: SelectPrimitive.SelectProps): React.JSX.Element;
+    ({ onValueChange, value, disabled, open, defaultOpen, onOpenChange, ...props }: SelectPrimitive.SelectProps): React.JSX.Element;
     displayName: string | undefined;
 };
 type SelectProps = React.ComponentProps<typeof Select>;
@@ -10,6 +10,16 @@ declare const SelectGroup: React.ForwardRefExoticComponent<SelectPrimitive.Selec
 declare const SelectValue: React.ForwardRefExoticComponent<SelectPrimitive.SelectValueProps & React.RefAttributes<HTMLSpanElement>>;
 type SelectTriggerProps = React.ComponentProps<typeof SelectPrimitive.Trigger> & {
     clearable?: boolean;
+    /** Whether the options are currently loading. */
+    loading?: boolean;
+    /** Whether loading the options failed. */
+    loadError?: boolean;
+    /** Message displayed in the field after a load failure. */
+    loadErrorText?: string;
+    /** Called when the user activates retry. */
+    onRetry?: () => void;
+    /** Accessible label and tooltip for retry. */
+    retryText?: string;
 };
 declare const SelectTrigger: React.ForwardRefExoticComponent<Omit<SelectTriggerProps, "ref"> & React.RefAttributes<HTMLButtonElement>>;
 declare const SelectScrollUpButton: React.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectScrollUpButtonProps & React.RefAttributes<HTMLDivElement>, "ref"> & React.RefAttributes<HTMLDivElement>>;

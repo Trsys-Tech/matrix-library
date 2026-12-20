@@ -1,7 +1,7 @@
-import { jsx as e, jsxs as a } from "react/jsx-runtime";
-import { FormField as f, FormItem as M, FormLabel as P, FormControl as S, FormMessage as C } from "./form.es.js";
-import { MultiSelect as j } from "./multiselect.es.js";
-const I = (n) => {
+import { jsx as r, jsxs as a } from "react/jsx-runtime";
+import { FormField as y, FormItem as C, FormLabel as T, FormControl as j, FormMessage as q } from "./form.es.js";
+import { MultiSelect as v } from "./multiselect.es.js";
+const L = (n) => {
   const {
     name: s,
     control: m,
@@ -11,16 +11,20 @@ const I = (n) => {
     rules: u,
     shouldUnregister: c,
     label: p,
-    options: g,
-    loading: x,
-    loadingText: h,
-    placeholder: F,
-    slotProps: r,
+    options: x,
+    loading: g,
+    loadError: h,
+    loadErrorText: F,
+    onRetry: b,
+    retryText: f,
+    loadingText: M,
+    placeholder: P,
+    slotProps: e,
     required: t,
-    ...b
+    ...S
   } = n;
-  return /* @__PURE__ */ e(
-    f,
+  return /* @__PURE__ */ r(
+    y,
     {
       control: m,
       name: s,
@@ -28,32 +32,36 @@ const I = (n) => {
       disabled: l,
       rules: u,
       shouldUnregister: c,
-      render: ({ field: o }) => /* @__PURE__ */ a(M, { ...b, children: [
-        /* @__PURE__ */ a(P, { ...r?.formLabelProps ?? {}, children: [
+      render: ({ field: o }) => /* @__PURE__ */ a(C, { ...S, children: [
+        /* @__PURE__ */ a(T, { ...e?.formLabelProps ?? {}, children: [
           p,
-          t && /* @__PURE__ */ e("span", { className: "mtx-text-danger mtx-text-sm mtx-leading-4", children: "*" })
+          t && /* @__PURE__ */ r("span", { className: "mtx-text-danger mtx-text-sm mtx-leading-4", children: "*" })
         ] }),
-        /* @__PURE__ */ e(S, { children: /* @__PURE__ */ e(
-          j,
+        /* @__PURE__ */ r(j, { children: /* @__PURE__ */ r(
+          v,
           {
             "aria-required": t,
-            options: g,
+            options: x,
             onValueChange: o.onChange,
             onBlur: o.onBlur,
-            placeholder: F,
+            placeholder: P,
             value: o.value,
-            loading: x,
-            loadingText: h,
+            loading: g,
+            loadingText: M,
+            loadError: h,
+            loadErrorText: F,
+            onRetry: b,
+            retryText: f,
             disabled: l || i,
-            ...r?.multiSelectProps ?? {}
+            ...e?.multiSelectProps ?? {}
           }
         ) }),
-        /* @__PURE__ */ e(C, { ...r?.formMessageProps ?? {} })
+        /* @__PURE__ */ r(q, { ...e?.formMessageProps ?? {} })
       ] })
     }
   );
 };
 export {
-  I as FormMultiSelect
+  L as FormMultiSelect
 };
 //# sourceMappingURL=formmultiselect.es.js.map

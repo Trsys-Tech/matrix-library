@@ -1,5 +1,13 @@
 import { default as React } from 'react';
-type ComboboxProps<T extends string | number> = React.HTMLAttributes<HTMLButtonElement> & {
+type ComboboxProps<T extends string | number> = {
+    /** Whether loading the options failed. */
+    loadError?: boolean;
+    /** Message displayed in the field after a load failure. */
+    loadErrorText?: string;
+    /** Called when the user activates retry. */
+    onRetry?: () => void;
+    /** Accessible label and tooltip for retry. */
+    retryText?: string;
     /**
      * The options to display in the combobox.
      * Each option should have a label and a value.
@@ -89,7 +97,11 @@ type ComboboxProps<T extends string | number> = React.HTMLAttributes<HTMLButtonE
      * Extra content to be displayed in the combobox dropdown.
      */
     extraContent?: React.ReactNode;
+} & React.HTMLAttributes<HTMLButtonElement>;
+declare const ForwardedCombobox: (<T extends string | number>(props: ComboboxProps<T> & {
+    ref?: React.Ref<HTMLButtonElement>;
+}) => React.ReactElement) & {
+    displayName?: string;
 };
-declare const Combobox: <T extends string | number>({ onValueChange, options, value, className, clearable, closeOnSelect, loading, disabled, placeholder, searchText, noResultsText, loadingText, emptyOptionsText, showSearchInput, addOptionOnSearchNotFound, modalPopover, extraContent, ...props }: ComboboxProps<T>) => React.JSX.Element;
-export { Combobox, type ComboboxProps };
+export { ForwardedCombobox as Combobox, type ComboboxProps };
 //# sourceMappingURL=Combobox.d.ts.map

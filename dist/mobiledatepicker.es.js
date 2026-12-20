@@ -1,14 +1,14 @@
-import { jsxs as a, Fragment as N, jsx as e } from "react/jsx-runtime";
+import { jsxs as a, Fragment as k, jsx as e } from "react/jsx-runtime";
 import * as x from "react";
-import { VisuallyHidden as k } from "@radix-ui/react-visually-hidden";
-import { Calendar as S } from "@trsys-tech/matrix-icons";
+import { VisuallyHidden as S } from "@radix-ui/react-visually-hidden";
+import { Calendar as j } from "@trsys-tech/matrix-icons";
 import { cn as p } from "./utils.es.js";
-import { Calendar as j } from "./calendar.es.js";
-import { toCalendarDateFromKey as F, toDateOnlyString as O } from "./datevalue.es.js";
+import { Calendar as F } from "./calendar.es.js";
+import { toCalendarDateFromKey as O, toDateOnlyString as P } from "./datevalue.es.js";
 import { Button as s } from "./button.es.js";
-import { Dialog as P, DialogContent as A, DialogHeader as H, DialogTitle as K, DialogDescription as T } from "./dialog.es.js";
+import { Dialog as A, DialogContent as H, DialogHeader as K, DialogTitle as T, DialogDescription as V } from "./dialog.es.js";
 import { format as d } from "./format.es.js";
-const E = ({
+const G = ({
   formatStr: r,
   selected: l,
   placeholder: f,
@@ -19,14 +19,15 @@ const E = ({
   onSelect: y,
   disabled: D,
   disabledDates: v,
-  ...w
+  id: w,
+  ...M
 }) => {
-  const [M, o] = x.useState(!1), i = l instanceof Date ? l.getTime() : l, t = x.useMemo(() => F(i), [i]), [m, n] = x.useState(t), c = () => {
+  const [C, o] = x.useState(!1), i = l instanceof Date ? l.getTime() : l, t = x.useMemo(() => O(i), [i]), [m, n] = x.useState(t), c = () => {
     o(!1), n(t);
-  }, C = () => {
-    y?.(O(m)), o(!1);
+  }, N = () => {
+    y?.(P(m)), o(!1);
   };
-  return /* @__PURE__ */ a(N, { children: [
+  return /* @__PURE__ */ a(k, { children: [
     /* @__PURE__ */ a(
       s,
       {
@@ -42,28 +43,29 @@ const E = ({
         "aria-label": t ? `Selected date: ${d(t, r ?? "yyyy/MM/dd")}` : "Pick a date",
         disabled: D,
         type: "button",
+        id: w,
         children: [
           t ? d(t, r ?? "eee, MMM dd") : /* @__PURE__ */ e("span", { children: f ?? "Pick a date" }),
-          /* @__PURE__ */ e(S, { className: "mtx-mr-2 mtx-h-5 mtx-w-5 mtx-ms-auto" })
+          /* @__PURE__ */ e(j, { className: "mtx-mr-2 mtx-h-5 mtx-w-5 mtx-ms-auto" })
         ]
       }
     ),
-    /* @__PURE__ */ e(P, { open: M, onOpenChange: c, children: /* @__PURE__ */ a(A, { className: "mtx-h-dscreen mtx-w-screen mtx-p-0 mtx-flex mtx-flex-col mtx-gap-0 data-[state=open]:mtx-animate-slide-from-bottom data-[state=closed]:mtx-animate-slide-to-bottom mtx-overflow-auto mtx-max-w-screen-2xl sm:mtx-rounded-none", children: [
-      /* @__PURE__ */ a(H, { className: "mtx-p-4 mtx-border-b mtx-border-b-gray-200", children: [
-        /* @__PURE__ */ e(K, { asChild: !0, children: /* @__PURE__ */ a("div", { className: "mtx-text-sm mtx-font-bold mtx-space-y-1 mtx-mt-3", children: [
+    /* @__PURE__ */ e(A, { open: C, onOpenChange: c, children: /* @__PURE__ */ a(H, { className: "mtx-h-dscreen mtx-w-screen mtx-p-0 mtx-flex mtx-flex-col mtx-gap-0 data-[state=open]:mtx-animate-slide-from-bottom data-[state=closed]:mtx-animate-slide-to-bottom mtx-overflow-auto mtx-max-w-screen-2xl sm:mtx-rounded-none", children: [
+      /* @__PURE__ */ a(K, { className: "mtx-p-4 mtx-border-b mtx-border-b-gray-200", children: [
+        /* @__PURE__ */ e(T, { asChild: !0, children: /* @__PURE__ */ a("div", { className: "mtx-text-sm mtx-font-bold mtx-space-y-1 mtx-mt-3", children: [
           /* @__PURE__ */ e("h5", { className: "mtx-text-text-300", children: m ? m.getFullYear() : /* @__PURE__ */ e("pre", { children: " " }) }),
           /* @__PURE__ */ e("h6", { className: "", children: m ? d(m, r ?? "eee, MMM dd") : /* @__PURE__ */ e("pre", { children: " " }) })
         ] }) }),
-        /* @__PURE__ */ e(k, { children: /* @__PURE__ */ e(T, { children: "Date Picker" }) })
+        /* @__PURE__ */ e(S, { children: /* @__PURE__ */ e(V, { children: "Date Picker" }) })
       ] }),
       /* @__PURE__ */ a("div", { className: "mtx-flex-1 mtx-flex mtx-flex-col mtx-items-center mtx-p-4", children: [
         /* @__PURE__ */ e(
-          j,
+          F,
           {
             defaultMonth: t,
             startMonth: new Date(2e3, 0, 1),
             endMonth: new Date((/* @__PURE__ */ new Date()).getFullYear() + 2, 11, 31),
-            ...w,
+            ...M,
             mode: "single",
             selected: m,
             onSelect: n,
@@ -73,13 +75,13 @@ const E = ({
         ),
         /* @__PURE__ */ a("div", { className: "mtx-flex mtx-justify-center mtx-items-center mtx-gap-4 mtx-mt-auto mtx-w-full", children: [
           /* @__PURE__ */ e(s, { variant: "text", className: "mtx-flex-1 mtx-h-10", onClick: c, type: "button", children: b ?? "Cancel" }),
-          /* @__PURE__ */ e(s, { variant: "primary", className: "mtx-flex-1 mtx-h-10", onClick: C, type: "button", children: g ?? "Apply" })
+          /* @__PURE__ */ e(s, { variant: "primary", className: "mtx-flex-1 mtx-h-10", onClick: N, type: "button", children: g ?? "Apply" })
         ] })
       ] })
     ] }) })
   ] });
 };
 export {
-  E as MobileDatePicker
+  G as MobileDatePicker
 };
 //# sourceMappingURL=mobiledatepicker.es.js.map

@@ -59,6 +59,14 @@ declare const multiSelectVariants: TVReturnType<{
  * Props for MultiSelect component
  */
 interface MultiSelectProps<T extends string | number> extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "value" | "defaultValue">, VariantProps<typeof multiSelectVariants> {
+    /** Whether loading the options failed. */
+    loadError?: boolean;
+    /** Message displayed in the field after a load failure. */
+    loadErrorText?: string;
+    /** Called when the user activates retry. */
+    onRetry?: () => void;
+    /** Accessible label and tooltip for retry. */
+    retryText?: string;
     /**
      * An array of option objects to be displayed in the multi-select component.
      * Each option object has a label, value, and an optional icon.

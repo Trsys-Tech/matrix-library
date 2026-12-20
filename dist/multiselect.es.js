@@ -1,14 +1,14 @@
-import { jsxs as l, jsx as e, Fragment as D } from "react/jsx-runtime";
-import * as m from "react";
-import { tv as mt } from "tailwind-variants";
-import { XMark as K, CircleXmark as st, ChevronDown as at, Plus as ot, Check as O } from "@trsys-tech/matrix-icons";
-import { cn as f } from "./utils.es.js";
-import { Status as R } from "./status.es.js";
-import { Button as lt } from "./button.es.js";
-import { Separator as nt } from "./separator.es.js";
-import { Popover as it, PopoverTrigger as ct, PopoverContent as xt } from "./popover.es.js";
-import { Command as dt, CommandInput as pt, CommandList as ut, CommandEmpty as ft, CommandGroup as ht, CommandItem as L } from "./command.es.js";
-const z = mt({
+import { jsxs as l, jsx as e, Fragment as _ } from "react/jsx-runtime";
+import * as a from "react";
+import { tv as dt } from "tailwind-variants";
+import { XMark as $, CircleXmark as pt, Refresh as ut, ChevronDown as ft, Plus as bt, Check as G } from "@trsys-tech/matrix-icons";
+import { cn as u } from "./utils.es.js";
+import { Status as U } from "./status.es.js";
+import { Button as ht } from "./button.es.js";
+import { Separator as gt } from "./separator.es.js";
+import { Popover as yt, PopoverTrigger as wt, PopoverContent as vt } from "./popover.es.js";
+import { Command as kt, CommandInput as Nt, CommandList as St, CommandEmpty as Ct, CommandGroup as Pt, CommandItem as q } from "./command.es.js";
+const H = dt({
   base: "mtx-flex mtx-gap-1 mtx-items-center mtx-py-0.5 mtx-px-2 mtx-rounded-xl",
   variants: {
     variant: {
@@ -21,204 +21,259 @@ const z = mt({
   defaultVariants: {
     variant: "default"
   }
-}), bt = ({
-  options: k,
-  onValueChange: o,
-  value: N,
-  variant: S,
-  disabled: C,
-  defaultValue: B = [],
+}), Mt = ({
+  options: I,
+  onValueChange: n,
+  onKeyDown: J,
+  value: j,
+  variant: D,
+  disabled: h,
+  defaultValue: Q = [],
   placeholder: T = "Select options",
-  maxCount: p = 3,
-  modalPopover: V = !1,
+  maxCount: g = 3,
+  modalPopover: Y = !1,
   // asChild = false,
-  className: W,
-  moreText: X = "more",
-  selectAllText: _ = "Select All",
-  noResultsText: $ = "No results found.",
-  searchText: G = "Search...",
-  addOptionOnSearchNotFound: u = !1,
-  showSelectAll: q = !0,
-  loading: h,
-  loadingText: b = "Loading...",
-  ...H
-}, J) => {
-  const a = N !== void 0, [Q, x] = m.useState(B), r = a ? N : Q, [U, g] = m.useState(!1), y = m.useRef(null), [i, M] = m.useState(""), [Y, P] = m.useState(!1), [A, E] = m.useState(/* @__PURE__ */ new Map()), I = m.useMemo(() => new Map(k.map((t) => [t.value, t])), [k]), c = m.useMemo(() => {
-    const t = new Map(I);
-    return A.forEach((s, n) => {
-      t.has(n) || t.set(n, s);
-    }), t;
-  }, [A, I]), d = !!i && !c.has(i), w = m.useCallback(() => {
-    if (!d) return;
-    const t = { value: i, label: i };
-    E((n) => new Map(n).set(t.value, t));
-    const s = [...r, t.value];
-    a || x(s), o(s), M("");
-  }, [d, i, r, a, o]), Z = m.useCallback(
+  className: Z,
+  moreText: F = "more",
+  selectAllText: E = "Select All",
+  noResultsText: tt = "No results found.",
+  searchText: et = "Search...",
+  addOptionOnSearchNotFound: y = !1,
+  showSelectAll: rt = !0,
+  loading: o,
+  loadError: s,
+  loadErrorText: z = "Unable to load options.",
+  onRetry: d,
+  retryText: C = "Retry",
+  loadingText: k = "Loading...",
+  ...N
+}, w) => {
+  const K = a.useRef(null), at = a.useCallback(
     (t) => {
-      if (t.key === "Enter" && u && (d || !i))
-        t.preventDefault(), t.stopPropagation(), d && w();
+      if (K.current = t, typeof w == "function") return w(t);
+      w && (w.current = t);
+    },
+    [w]
+  ), i = j !== void 0, [st, f] = a.useState(Q), r = i ? j : st, [O, v] = a.useState(!1), S = a.useRef(null), [p, R] = a.useState(""), [mt, B] = a.useState(!1), [L, V] = a.useState(/* @__PURE__ */ new Map()), W = a.useMemo(() => new Map(I.map((t) => [t.value, t])), [I]), c = a.useMemo(() => {
+    const t = new Map(W);
+    return L.forEach((m, x) => {
+      t.has(x) || t.set(x, m);
+    }), t;
+  }, [L, W]), b = !!p && !c.has(p), P = a.useCallback(() => {
+    if (!b) return;
+    const t = { value: p, label: p };
+    V((x) => new Map(x).set(t.value, t));
+    const m = [...r, t.value];
+    i || f(m), n(m), R("");
+  }, [b, p, r, i, n]), it = a.useCallback(
+    (t) => {
+      if (t.key === "Enter" && y && (b || !p))
+        t.preventDefault(), t.stopPropagation(), b && P();
       else if (t.key === "Enter")
-        g(!0);
+        v(!0);
       else if (t.key === "Backspace" && !t.currentTarget.value) {
-        const s = [...r];
-        s.pop(), a || x(s), o(s);
+        const m = [...r];
+        m.pop(), i || f(m), n(m);
       }
     },
-    [u, d, w, o, r, a, i]
-  ), j = m.useCallback(
+    [y, b, P, n, r, i, p]
+  ), X = a.useCallback(
     (t) => {
-      const s = r.includes(t) ? r.filter((n) => n !== t) : [...r, t];
-      a || x(s), o(s);
+      const m = r.includes(t) ? r.filter((x) => x !== t) : [...r, t];
+      i || f(m), n(m);
     },
-    [o, r, a]
-  ), v = m.useCallback(() => {
-    a || x([]), o([]), u && E(/* @__PURE__ */ new Map());
-  }, [o, u, a]), F = m.useCallback(() => {
-    g((t) => !t);
-  }, []), tt = m.useCallback(() => {
-    const t = r.slice(0, p);
-    a || x(t), o(t);
-  }, [p, r, o, a]), et = m.useCallback(() => {
+    [n, r, i]
+  ), M = a.useCallback(() => {
+    i || f([]), n([]), y && V(/* @__PURE__ */ new Map());
+  }, [n, y, i]);
+  s && O && v(!1);
+  const nt = a.useCallback(() => {
+    s || v((t) => !t);
+  }, [s]), lt = a.useCallback(() => {
+    const t = r.slice(0, g);
+    i || f(t), n(t);
+  }, [g, r, n, i]), ot = a.useCallback(() => {
     if (r.length === c.size)
-      v();
+      M();
     else {
       const t = Array.from(c.keys());
-      a || x(t), o(t);
+      i || f(t), n(t);
     }
-  }, [v, o, c, r.length, a]);
-  return m.useLayoutEffect(() => {
-    y.current && (y?.current?.firstChild?.offsetTop < y?.current?.lastChild?.offsetTop ? P(!0) : P(!1));
-  }, [r]), /* @__PURE__ */ l(it, { open: U, onOpenChange: g, modal: V, children: [
-    /* @__PURE__ */ e(ct, { asChild: !0, children: /* @__PURE__ */ e(
-      lt,
+  }, [M, n, c, r.length, i]);
+  a.useLayoutEffect(() => {
+    S.current && (S?.current?.firstChild?.offsetTop < S?.current?.lastChild?.offsetTop ? B(!0) : B(!1));
+  }, [r, s]);
+  const ct = s && o, A = s && d && !(h || o);
+  return /* @__PURE__ */ l(yt, { open: O, onOpenChange: (t) => v(t && !s), modal: Y, children: [
+    /* @__PURE__ */ e(wt, { asChild: !0, children: /* @__PURE__ */ e(
+      ht,
       {
-        ref: J,
+        ref: at,
         variant: "text",
-        loading: h,
-        disabled: C,
+        loading: o && !s,
+        disabled: h,
+        "aria-busy": o || void 0,
         type: "button",
-        ...H,
-        onClick: F,
-        className: f(
+        ...N,
+        onClick: nt,
+        "aria-disabled": ct || N["aria-disabled"],
+        "aria-description": A ? [N["aria-description"], C].filter(Boolean).join(" ") : N["aria-description"],
+        onKeyDown: (t) => {
+          J?.(t), !(t.defaultPrevented || !s || h) && d && (t.key === "Enter" || t.key === " ") && (t.preventDefault(), A && !t.repeat && d());
+        },
+        className: u(
           "mtx-group mtx-flex mtx-max-h-14 mtx-h-8 mtx-w-full mtx-items-center mtx-justify-between mtx-whitespace-nowrap mtx-rounded-sm mtx-border mtx-border-input mtx-bg-transparent mtx-px-3 mtx-py-1.5 mtx-text-sm mtx-ring-offset-background data-[placeholder]:mtx-text-muted-foreground hover:mtx-border hover:mtx-border-primary hover:mtx-bg-transparent focus:mtx-border focus:mtx-border-primary focus:mtx-outline-none focus:mtx-ring focus:mtx-ring-primary-100 disabled:mtx-cursor-not-allowed disabled:mtx-bg-gray-100 disabled:mtx-text-text-300 disabled:mtx-border-gray-100 [&>span]:mtx-line-clamp-1 [&_svg]:disabled:mtx-text-text-300",
-          Y && "mtx-h-auto mtx-max-h-fit",
-          W
+          "aria-disabled:mtx-cursor-not-allowed aria-disabled:mtx-bg-gray-100 aria-disabled:mtx-text-text-300 aria-disabled:mtx-border-gray-100 aria-disabled:hover:mtx-bg-gray-100 aria-disabled:hover:mtx-border-gray-100",
+          !s && mt && "mtx-h-auto mtx-max-h-fit",
+          Z
         ),
         "data-placeholder": r.length ? void 0 : "",
-        endIcon: /* @__PURE__ */ e(
-          at,
+        endIcon: s ? /* @__PURE__ */ e(
+          "span",
+          {
+            title: d ? C : void 0,
+            className: "mtx-inline-flex mtx-shrink-0",
+            onClick: (t) => {
+              d && (t.stopPropagation(), A && d());
+            },
+            children: /* @__PURE__ */ e(
+              ut,
+              {
+                className: u(
+                  "mtx-size-5 !mtx-text-danger group-disabled:!mtx-text-text-300 group-aria-disabled:!mtx-text-text-300",
+                  o && "mtx-animate-spin"
+                ),
+                "aria-hidden": "true"
+              }
+            )
+          }
+        ) : /* @__PURE__ */ e(
+          ft,
           {
             role: "button",
             "aria-label": "Expand dropdown",
             className: "!mtx-h-4.5 !mtx-w-4.5 mtx-cursor-pointer group-data-[state=open]:mtx-rotate-180 mtx-transition-transform"
           }
         ),
-        children: /* @__PURE__ */ e(D, { children: r.length > 0 ? /* @__PURE__ */ l("div", { className: "mtx-flex mtx-justify-between mtx-items-center mtx-w-full", children: [
-          /* @__PURE__ */ l("div", { className: "mtx-flex mtx-flex-wrap mtx-items-center mtx-gap-2", ref: y, children: [
-            r.slice(0, p).map((t) => {
-              const s = c.get(t), n = s?.icon;
-              return /* @__PURE__ */ l(R, { className: f(z({ variant: S }), { "text-gray-400 bg-gray-200": C || h }), children: [
+        children: s ? /* @__PURE__ */ e("span", { className: "mtx-truncate mtx-text-xs mtx-text-danger group-disabled:mtx-text-text-300 group-aria-disabled:mtx-text-text-300", children: z }) : /* @__PURE__ */ e(_, { children: r.length > 0 ? /* @__PURE__ */ l("div", { className: "mtx-flex mtx-justify-between mtx-items-center mtx-w-full", children: [
+          /* @__PURE__ */ l("div", { className: "mtx-flex mtx-flex-wrap mtx-items-center mtx-gap-2", ref: S, children: [
+            r.slice(0, g).map((t) => {
+              const m = c.get(t), x = m?.icon;
+              return /* @__PURE__ */ l(U, { className: u(H({ variant: D }), { "text-gray-400 bg-gray-200": h || o }), children: [
                 /* @__PURE__ */ e(
-                  K,
+                  $,
                   {
                     className: "mtx-h-4 mtx-w-4 mtx-cursor-pointer",
-                    onClick: (rt) => {
-                      rt.stopPropagation(), j(t);
+                    onClick: (xt) => {
+                      xt.stopPropagation(), X(t);
                     }
                   }
                 ),
-                n && /* @__PURE__ */ e(n, { className: "mtx-h-4 mtx-w-4 mtx-mr-2" }),
-                s?.label
+                x && /* @__PURE__ */ e(x, { className: "mtx-h-4 mtx-w-4 mtx-mr-2" }),
+                m?.label
               ] }, t);
             }),
-            r.length > p && /* @__PURE__ */ l(R, { className: f(z({ variant: S })), children: [
-              `+ ${r.length - p} ${X}`,
+            r.length > g && /* @__PURE__ */ l(U, { className: u(H({ variant: D })), children: [
+              `+ ${r.length - g} ${F}`,
               /* @__PURE__ */ e(
-                st,
+                pt,
                 {
                   role: "button",
                   className: "mtx-ml-2 mtx-h-4.5 mtx-w-4.5 mtx-cursor-pointer",
                   onClick: (t) => {
-                    t.stopPropagation(), tt();
+                    t.stopPropagation(), lt();
                   }
                 }
               )
             ] }),
-            h && b ? b : null
+            o && k ? k : null
           ] }),
           /* @__PURE__ */ l("div", { className: "mtx-flex mtx-items-center mtx-justify-between mtx-gap-1", children: [
             /* @__PURE__ */ e(
-              K,
+              $,
               {
                 role: "button",
                 className: "mtx-h-5 mtx-w-5 mtx-text-muted-foreground mtx-cursor-pointer",
                 onClick: (t) => {
-                  t.stopPropagation(), v();
+                  t.stopPropagation(), M();
                 },
                 "aria-label": "Clear"
               }
             ),
-            /* @__PURE__ */ e(nt, { orientation: "vertical", className: "mtx-flex mtx-min-h-5 mtx-h-full" })
+            /* @__PURE__ */ e(gt, { orientation: "vertical", className: "mtx-flex mtx-min-h-5 mtx-h-full" })
           ] })
-        ] }) : /* @__PURE__ */ e(D, { children: h && b ? b : T }) })
+        ] }) : /* @__PURE__ */ e(_, { children: o && k ? k : T }) })
       }
     ) }),
-    /* @__PURE__ */ e(xt, { className: "mtx-w-auto mtx-p-0", align: "start", onEscapeKeyDown: () => g(!1), children: /* @__PURE__ */ l(dt, { className: "mtx-w-[--radix-popper-anchor-width] mtx-max-h-[--radix-popper-available-height]", children: [
+    s && /* @__PURE__ */ e("span", { role: "alert", className: "mtx-sr-only", children: z }),
+    s && d && !h && /* @__PURE__ */ e(
+      "button",
+      {
+        type: "button",
+        className: "mtx-sr-only",
+        tabIndex: -1,
+        disabled: o,
+        onClick: () => {
+          K.current?.focus(), d();
+        },
+        children: C
+      }
+    ),
+    /* @__PURE__ */ e(vt, { className: u("mtx-w-auto mtx-p-0", s && "!mtx-hidden"), align: "start", onEscapeKeyDown: () => v(!1), children: /* @__PURE__ */ l(kt, { className: "mtx-w-[--radix-popper-anchor-width] mtx-max-h-[--radix-popper-available-height]", children: [
       /* @__PURE__ */ e(
-        pt,
+        Nt,
         {
-          placeholder: G,
-          onKeyDown: Z,
-          value: i,
-          onValueChange: M,
-          endAdornment: u && /* @__PURE__ */ e(
+          placeholder: et,
+          onKeyDown: it,
+          value: p,
+          onValueChange: R,
+          endAdornment: y && /* @__PURE__ */ e(
             "button",
             {
               type: "button",
               "aria-label": "Add option",
-              disabled: !d,
-              onClick: w,
+              disabled: !b,
+              onClick: P,
               onKeyDown: (t) => {
                 t.key === "Enter" && t.stopPropagation();
               },
               className: "mtx-shrink-0 mtx-text-primary disabled:mtx-opacity-50",
-              children: /* @__PURE__ */ e(ot, { className: "mtx-h-4 mtx-w-4", "aria-hidden": "true" })
+              children: /* @__PURE__ */ e(bt, { className: "mtx-h-4 mtx-w-4", "aria-hidden": "true" })
             }
           )
         }
       ),
-      /* @__PURE__ */ l(ut, { className: "", children: [
-        /* @__PURE__ */ e(ft, { children: $ }),
-        /* @__PURE__ */ l(ht, { children: [
-          q && /* @__PURE__ */ l(L, { onSelect: et, className: "mtx-cursor-pointer", children: [
+      /* @__PURE__ */ l(St, { className: "", children: [
+        !o && (!s || c.size > 0) && /* @__PURE__ */ e(Ct, { children: tt }),
+        /* @__PURE__ */ l(Pt, { children: [
+          rt && (!s && !o || c.size > 0) && /* @__PURE__ */ l(q, { onSelect: ot, className: "mtx-cursor-pointer", children: [
             /* @__PURE__ */ e(
               "div",
               {
-                className: f(
+                className: u(
                   "mtx-mr-2 mtx-flex mtx-h-4.5 mtx-w-4.5 mtx-items-center mtx-justify-center mtx-rounded-sm mtx-border mtx-border-primary",
                   r.length === c.size ? "mtx-bg-primary mtx-text-primary-foreground" : "mtx-opacity-50 [&_svg]:mtx-invisible"
                 ),
-                children: /* @__PURE__ */ e(O, { className: "mtx-h-4.5 mtx-w-4.5" })
+                children: /* @__PURE__ */ e(G, { className: "mtx-h-4.5 mtx-w-4.5" })
               }
             ),
             /* @__PURE__ */ l("span", { children: [
               "(",
-              _,
+              E,
               ")"
             ] })
           ] }, "all"),
           Array.from(c.values()).map((t) => {
-            const s = r.includes(t.value);
-            return /* @__PURE__ */ l(L, { onSelect: () => j(t.value), className: "mtx-cursor-pointer", children: [
+            const m = r.includes(t.value);
+            return /* @__PURE__ */ l(q, { onSelect: () => X(t.value), className: "mtx-cursor-pointer", children: [
               /* @__PURE__ */ e(
                 "div",
                 {
-                  className: f(
+                  className: u(
                     "mtx-mr-2 mtx-flex mtx-h-4.5 mtx-w-4.5 mtx-items-center mtx-justify-center mtx-rounded-sm mtx-border mtx-border-primary",
-                    s ? "mtx-bg-primary mtx-text-primary-foreground" : "mtx-opacity-50 [&_svg]:mtx-invisible"
+                    m ? "mtx-bg-primary mtx-text-primary-foreground" : "mtx-opacity-50 [&_svg]:mtx-invisible"
                   ),
-                  children: /* @__PURE__ */ e(O, { className: "mtx-h-4.5 mtx-w-4.5" })
+                  children: /* @__PURE__ */ e(G, { className: "mtx-h-4.5 mtx-w-4.5" })
                 }
               ),
               t.icon && /* @__PURE__ */ e(t.icon, { className: "mtx-mr-2 mtx-h-4.5 mtx-w-4.5 mtx-text-muted-foreground" }),
@@ -229,9 +284,9 @@ const z = mt({
       ] })
     ] }) })
   ] });
-}, gt = m.forwardRef(bt);
-gt.displayName = "MultiSelect";
+}, At = a.forwardRef(Mt);
+At.displayName = "MultiSelect";
 export {
-  gt as MultiSelect
+  At as MultiSelect
 };
 //# sourceMappingURL=multiselect.es.js.map

@@ -16,14 +16,18 @@ type TimePickerProps = DesktopTimePickerProps & {};
  * on larger screens.
  *
  * @example
+ * ```tsx
  * const [meetingTime, setMeetingTime] = React.useState<Time | undefined>({ hour: 9, minute: 30, ampm: "AM" });
  *
  * <TimePicker time={meetingTime} onTimeChange={setMeetingTime} />
+ * ```
  *
  * @example
+ * ```tsx
  * const [twentyFourHourTime, setTwentyFourHourTime] = React.useState<Time | undefined>({ hour: 14, minute: 30 });
  *
  * <TimePicker time={twentyFourHourTime} onTimeChange={setTwentyFourHourTime} is24HourMode />
+ * ```
  */
 declare const TimePicker: React.FC<TimePickerProps>;
 export { TimePicker, DesktopTimePicker, type DesktopTimePickerProps, MobileTimePicker, type MobileTimePickerProps, type TimePickerProps, type Time };
