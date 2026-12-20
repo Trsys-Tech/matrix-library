@@ -57,6 +57,7 @@ const MobileDatePicker: React.FC<MobileDatePickerProps> = ({
   onSelect,
   disabled,
   disabledDates,
+  id,
   ...props
 }) => {
   const [isOpen, setIsOpen] = React.useState(false);
@@ -90,6 +91,7 @@ const MobileDatePicker: React.FC<MobileDatePickerProps> = ({
         aria-label={validatedSelectedDate ? `Selected date: ${format(validatedSelectedDate, formatStr ?? "yyyy/MM/dd")}` : "Pick a date"}
         disabled={disabled}
         type="button"
+        id={id}
       >
         {validatedSelectedDate ? format(validatedSelectedDate, formatStr ?? "eee, MMM dd") : <span>{placeholder ?? "Pick a date"}</span>}
         <CalendarIcon className="mtx-mr-2 mtx-h-5 mtx-w-5 mtx-ms-auto" />

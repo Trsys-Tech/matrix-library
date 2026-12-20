@@ -238,4 +238,34 @@ export const ThemeToggle: StringStory = {
   },
 };
 
+export const LoadError: StringStory = {
+  args: { className: "mtx-w-96", placeholder: "Select a car", loadErrorText: "Could not load cars.", retryText: "Try again" },
+  parameters: { docs: { description: { story: "Choose Try again in the field to load the car options." } } },
+  render: function Render(args) {
+    const [loaded, setLoaded] = useState(false);
+    const [value, setValue] = useState<string>();
+    const [loading, setLoading] = useState(false);
+
+    const handleRetry = () => {
+      setLoading(true);
+      setTimeout(() => {
+        setLoaded(true);
+        setLoading(false);
+      }, 3000);
+    };
+
+    return (
+      <Combobox
+        {...args}
+        loading={loading}
+        loadError={!loaded}
+        onRetry={handleRetry}
+        options={loaded ? args.options : []}
+        value={value}
+        onValueChange={setValue}
+      />
+    );
+  },
+};
+
 export default meta;

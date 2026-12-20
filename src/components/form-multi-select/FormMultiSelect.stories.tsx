@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
+
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { Form } from "../form/Form";
 import { FormMultiSelect } from "./FormMultiSelect";
@@ -96,7 +97,7 @@ const formSchema = z.object({
   name: z.array(z.string()).min(1, "Select at least one car"),
 });
 
-const onSubmit = fn();
+const onSubmit = fn(() => alert("form submitted"));
 
 const FormWrapper = ({ children }: { children: ReactNode }) => {
   const form = useForm<z.infer<typeof formSchema>>({ defaultValues: { name: ["Tesla", "Ford"] }, resolver: zodResolver(formSchema) });
@@ -208,6 +209,43 @@ export const AddOptionOnSearchNotFound: Story = {
           </Button>
         </form>
       </Form>
+    );
+  },
+};
+
+export const LoadError: Story = {
+  args: {
+    name: "name",
+    label: "Cars",
+    options: cars,
+    required: true,
+    className: "mtx-w-full",
+    loadErrorText: "Could not refresh cars.",
+  },
+  parameters: { docs: { description: { story: "Use the refresh icon in the car field. The selected cars stay in the form." } } },
+  render: function Render(args) {
+    const [status, setStatus] = useState<"failed" | "retrying" | "loaded">("failed");
+    const loading = status === "retrying";
+    const loaded = status === "loaded";
+
+    useEffect(() => {
+      if (!loading) return;
+
+      const timeout = setTimeout(() => setStatus("loaded"), 3000);
+      return () => clearTimeout(timeout);
+    }, [loading]);
+
+    return (
+      <FormWrapper>
+        <FormMultiSelect
+          {...args}
+          loading={loading}
+          loadError={!loaded}
+          onRetry={() => setStatus("retrying")}
+          options={loaded ? args.options : args.options.slice(0, 2)}
+        />
+        <Button type="submit">Submit</Button>
+      </FormWrapper>
     );
   },
 };

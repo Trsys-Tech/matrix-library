@@ -8,7 +8,7 @@ export default defineConfig({
     projects: [
       "./vitest.unit.config.ts",
       {
-        optimizeDeps: { include: ["react/jsx-dev-runtime", "react-dom", "react-hook-form"] },
+        optimizeDeps: { include: ["react/jsx-dev-runtime", "react-dom", "react-hook-form", "@radix-ui/react-select"] },
         test: {
           name: "storybook-browser",
           include: ["tests/browser/**/*.test.tsx"],

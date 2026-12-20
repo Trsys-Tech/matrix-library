@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useArgs } from "storybook/preview-api";
 import { fn } from "storybook/test";
+import { useEffect, useState } from "react";
 
 import { MultiSelect } from "./MultiSelect";
 import { Cat, Dog, Fish, Rabbit, Turtle } from "lucide-react";
@@ -116,6 +117,39 @@ export const Controlled: Story = {
           onValueChange(value);
           updateArgs({ value });
         }}
+      />
+    );
+  },
+};
+
+export const LoadError: Story = {
+  args: {
+    options: frameworksList,
+    defaultValue: ["react"],
+    onValueChange,
+    className: "mtx-w-96",
+    loadErrorText: "Could not refresh frameworks.",
+  },
+  parameters: { docs: { description: { story: "Use the refresh icon in the field. React stays selected when the full list returns." } } },
+  render: function Render(args) {
+    const [status, setStatus] = useState<"failed" | "retrying" | "loaded">("failed");
+    const loading = status === "retrying";
+    const loaded = status === "loaded";
+
+    useEffect(() => {
+      if (!loading) return;
+
+      const timeout = setTimeout(() => setStatus("loaded"), 3000);
+      return () => clearTimeout(timeout);
+    }, [loading]);
+
+    return (
+      <MultiSelect
+        {...args}
+        loading={loading}
+        loadError={!loaded}
+        onRetry={() => setStatus("retrying")}
+        options={loaded ? args.options : args.options.slice(0, 1)}
       />
     );
   },

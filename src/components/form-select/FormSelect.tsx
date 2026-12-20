@@ -2,18 +2,26 @@
 
 import { Spinner } from "@trsys-tech/matrix-icons";
 import { ControllerProps, FieldPath, FieldValues, useController } from "react-hook-form";
-import { SelectContentProps, SelectItemProps, SelectProps, SelectTriggerProps, SelectValueProps } from "@radix-ui/react-select";
+import { SelectContentProps, SelectItemProps, SelectProps, SelectValueProps } from "@radix-ui/react-select";
 
 import { cn } from "../../lib/utils";
 
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "../form/Form";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../select/Select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, type SelectTriggerProps } from "../select/Select";
 
 type FormSelectProps<TFieldValues extends FieldValues, TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>> = Omit<
   ControllerProps<TFieldValues, TName>,
   "render"
 > &
   React.ComponentProps<typeof FormItem> & {
+    /** Whether loading the options failed. */
+    loadError?: boolean;
+    /** Message displayed in the field after a load failure. */
+    loadErrorText?: string;
+    /** Called when the user clicks the refresh icon. */
+    onRetry?: () => void;
+    /** Accessible description and tooltip for retry. */
+    retryText?: string;
     label: string;
     options: { value: string | number; label: string | number }[];
     loading?: boolean;
@@ -26,7 +34,7 @@ type FormSelectProps<TFieldValues extends FieldValues, TName extends FieldPath<T
       formLabelProps?: React.HTMLAttributes<HTMLLabelElement> & React.RefAttributes<HTMLLabelElement>;
       formMessageProps?: React.HTMLAttributes<HTMLParagraphElement> & React.RefAttributes<HTMLParagraphElement>;
       selectProps?: SelectProps;
-      selectTriggerProps?: SelectTriggerProps;
+      selectTriggerProps?: Omit<SelectTriggerProps, "loading" | "loadError" | "loadErrorText" | "onRetry" | "retryText">;
       selectValueProps?: Omit<SelectValueProps, "placeholder">;
       selectContentProps?: SelectContentProps;
       selectItemProps?: SelectItemProps;
@@ -47,6 +55,10 @@ const FormSelect = <TFieldValues extends FieldValues, TName extends FieldPath<TF
     label,
     options,
     loading,
+    loadError,
+    loadErrorText = "Unable to load options.",
+    onRetry,
+    retryText,
     loadingText,
     emptyOptionsText,
     placeholder,
@@ -90,6 +102,11 @@ const FormSelect = <TFieldValues extends FieldValues, TName extends FieldPath<TF
             >
               <FormControl>
                 <SelectTrigger
+                  loadError={loadError}
+                  loadErrorText={loadErrorText}
+                  onRetry={onRetry}
+                  retryText={retryText}
+                  loading={loading}
                   aria-required={required}
                   disabled={disabled}
                   {...(slotProps?.selectTriggerProps ?? {})}
@@ -99,18 +116,18 @@ const FormSelect = <TFieldValues extends FieldValues, TName extends FieldPath<TF
                 </SelectTrigger>
               </FormControl>
               <SelectContent {...(slotProps?.selectContentProps ?? {})}>
-                {loading && (
+                {loading && !loadError && (
                   <SelectItem {...(slotProps?.selectItemProps ?? {})} value="-1" disabled>
                     <Spinner className="mtx-inline-block mtx-mb-0.5" /> {loadingText || "Loading..."}
                   </SelectItem>
                 )}
-                {!loading && !options.length ? (
+                {!options.length && (loadError || !loading) ? (
                   <SelectItem
                     {...(slotProps?.selectItemProps ?? {})}
                     value="8fdcaeb67c8ad943c80fe54c3b1059b700d9254389a38a4a1fc39a6eee728623"
                     disabled
                   >
-                    {emptyOptionsText || "No Items"}
+                    {loadError ? loadErrorText : emptyOptionsText || "No Items"}
                   </SelectItem>
                 ) : null}
                 {options?.map((option, index) => (
