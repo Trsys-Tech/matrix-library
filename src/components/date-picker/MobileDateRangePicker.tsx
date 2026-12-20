@@ -70,6 +70,7 @@ const MobileDateRangePicker: React.FC<MobileDateRangePickerProps> = ({
   disabledDates,
   labelSeparator = ": ",
   fromToSeparator = "",
+  id,
   ...props
 }) => {
   const [isOpen, setIsOpen] = React.useState(false);
@@ -131,6 +132,7 @@ const MobileDateRangePicker: React.FC<MobileDateRangePickerProps> = ({
         }
         disabled={disabled}
         type="button"
+        id={id}
       >
         {hasSelectedRange ? (
           <div className="mtx-flex mtx-flex-row mtx-gap-1 mtx-flex-1 mtx-justify-items-start">

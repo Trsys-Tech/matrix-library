@@ -10,6 +10,14 @@ type FormComboboxProps<TFieldValues extends FieldValues, TName extends FieldPath
   "render"
 > &
   React.ComponentProps<typeof FormItem> & {
+    /** Whether loading the options failed. */
+    loadError?: boolean;
+    /** Message displayed in the field after a load failure. */
+    loadErrorText?: string;
+    /** Called when the user clicks the refresh icon. */
+    onRetry?: () => void;
+    /** Accessible description and tooltip for retry. */
+    retryText?: string;
     label: string;
     options: React.ComponentProps<typeof Combobox>["options"];
     loading?: boolean;
@@ -25,7 +33,19 @@ type FormComboboxProps<TFieldValues extends FieldValues, TName extends FieldPath
       formMessageProps?: React.HTMLAttributes<HTMLParagraphElement> & React.RefAttributes<HTMLParagraphElement>;
       comboboxProps?: Omit<
         React.ComponentPropsWithoutRef<typeof Combobox>,
-        "options" | "value" | "onValueChange" | "loading" | "loadingText" | "emptyOptionsText" | "placeholder" | "disabled" | "showSearchInput"
+        | "options"
+        | "value"
+        | "onValueChange"
+        | "loading"
+        | "loadingText"
+        | "loadError"
+        | "loadErrorText"
+        | "onRetry"
+        | "retryText"
+        | "emptyOptionsText"
+        | "placeholder"
+        | "disabled"
+        | "showSearchInput"
       >;
     };
   };
@@ -45,6 +65,10 @@ const FormCombobox = <TFieldValues extends FieldValues, TName extends FieldPath<
     label,
     options,
     loading,
+    loadError,
+    loadErrorText,
+    onRetry,
+    retryText,
     loadingText,
     emptyOptionsText,
     showSearchInput,
@@ -76,6 +100,10 @@ const FormCombobox = <TFieldValues extends FieldValues, TName extends FieldPath<
                 onValueChange={field.onChange}
                 loading={loading}
                 loadingText={loadingText}
+                loadError={loadError}
+                loadErrorText={loadErrorText}
+                onRetry={onRetry}
+                retryText={retryText}
                 emptyOptionsText={emptyOptionsText}
                 placeholder={placeholder}
                 disabled={disabled || readOnly}

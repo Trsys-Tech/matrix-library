@@ -62,6 +62,7 @@ const DesktopDateRangePicker: React.FC<DesktopDateRangePickerProps> = ({
   onSelect,
   disabled,
   disabledDates,
+  id,
   ...props
 }) => {
   const [isOpen, setIsOpen] = React.useState(false);
@@ -94,6 +95,7 @@ const DesktopDateRangePicker: React.FC<DesktopDateRangePickerProps> = ({
           }
           disabled={disabled}
           type="button"
+          id={id}
         >
           {hasSelectedRange ? (
             <div className="mtx-flex mtx-flex-row mtx-gap-1 mtx-flex-1 mtx-justify-items-start">

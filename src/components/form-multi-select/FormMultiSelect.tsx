@@ -10,6 +10,14 @@ type FormMultiSelectProps<TFieldValues extends FieldValues, TName extends FieldP
   "render"
 > &
   React.ComponentProps<typeof FormItem> & {
+    /** Whether loading the options failed. */
+    loadError?: boolean;
+    /** Message displayed in the field after a load failure. */
+    loadErrorText?: string;
+    /** Called when the user clicks the refresh icon. */
+    onRetry?: () => void;
+    /** Accessible description and tooltip for retry. */
+    retryText?: string;
     label: string;
     loading?: boolean;
     loadingText?: string;
@@ -20,7 +28,17 @@ type FormMultiSelectProps<TFieldValues extends FieldValues, TName extends FieldP
     slotProps?: {
       multiSelectProps?: Omit<
         React.ComponentProps<typeof MultiSelect>,
-        "onValueChange" | "value" | "options" | "loading" | "loadingText" | "placeholder" | "disabled"
+        | "onValueChange"
+        | "value"
+        | "options"
+        | "loading"
+        | "loadingText"
+        | "loadError"
+        | "loadErrorText"
+        | "onRetry"
+        | "retryText"
+        | "placeholder"
+        | "disabled"
       >;
       formLabelProps?: React.HTMLAttributes<HTMLLabelElement> & React.RefAttributes<HTMLLabelElement>;
       formMessageProps?: React.HTMLAttributes<HTMLParagraphElement> & React.RefAttributes<HTMLParagraphElement>;
@@ -41,6 +59,10 @@ const FormMultiSelect = <TFieldValues extends FieldValues, TName extends FieldPa
     label,
     options,
     loading,
+    loadError,
+    loadErrorText,
+    onRetry,
+    retryText,
     loadingText,
     placeholder,
     slotProps,
@@ -73,6 +95,10 @@ const FormMultiSelect = <TFieldValues extends FieldValues, TName extends FieldPa
                 value={field.value}
                 loading={loading}
                 loadingText={loadingText}
+                loadError={loadError}
+                loadErrorText={loadErrorText}
+                onRetry={onRetry}
+                retryText={retryText}
                 disabled={disabled || readOnly}
                 {...(slotProps?.multiSelectProps ?? {})}
               />

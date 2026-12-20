@@ -54,6 +54,7 @@ const DesktopDatePicker: React.FC<DesktopDatePickerProps> = ({
   onDayClick,
   disabled,
   disabledDates,
+  id,
   ...props
 }) => {
   const [isOpen, setIsOpen] = React.useState(false);
@@ -82,6 +83,7 @@ const DesktopDatePicker: React.FC<DesktopDatePickerProps> = ({
           aria-haspopup="dialog"
           disabled={disabled}
           type="button"
+          id={id}
         >
           {selectedDate ? format(selectedDate, formatStr ?? "yyyy/MM/dd") : <span>{placeholder ?? "Pick a date"}</span>}
           <CalendarIcon className="mtx-mr-2 mtx-ms-auto" />

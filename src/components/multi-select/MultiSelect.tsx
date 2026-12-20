@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { tv, type VariantProps } from "tailwind-variants";
-import { Check, ChevronDown, CircleXmark, Plus, XMark } from "@trsys-tech/matrix-icons";
+import { Check, ChevronDown, CircleXmark, Plus, Refresh, XMark } from "@trsys-tech/matrix-icons";
 
 import { cn } from "../../lib/utils";
 import { Status } from "../status/Status";
@@ -36,6 +36,15 @@ const multiSelectVariants = tv({
 interface MultiSelectProps<T extends string | number>
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "value" | "defaultValue">,
     VariantProps<typeof multiSelectVariants> {
+  /** Whether loading the options failed. */
+  loadError?: boolean;
+  /** Message displayed in the field after a load failure. */
+  loadErrorText?: string;
+  /** Called when the user activates retry. */
+  onRetry?: () => void;
+  /** Accessible label and tooltip for retry. */
+  retryText?: string;
+
   /**
    * An array of option objects to be displayed in the multi-select component.
    * Each option object has a label, value, and an optional icon.
@@ -142,6 +151,7 @@ const MultiSelect = <T extends string | number>(
   {
     options: _options,
     onValueChange,
+    onKeyDown,
     value,
     variant,
     disabled,
@@ -158,11 +168,24 @@ const MultiSelect = <T extends string | number>(
     addOptionOnSearchNotFound = false,
     showSelectAll = true,
     loading,
+    loadError,
+    loadErrorText = "Unable to load options.",
+    onRetry,
+    retryText = "Retry",
     loadingText = "Loading...",
     ...props
   }: MultiSelectProps<T>,
   ref: React.ForwardedRef<HTMLButtonElement>,
 ) => {
+  const triggerRef = React.useRef<HTMLButtonElement | null>(null);
+  const setTriggerRef = React.useCallback(
+    (trigger: HTMLButtonElement | null) => {
+      triggerRef.current = trigger;
+      if (typeof ref === "function") return ref(trigger);
+      if (ref) ref.current = trigger;
+    },
+    [ref],
+  );
   const isControlled = value !== undefined;
   const [internalSelectedValues, setInternalSelectedValues] = React.useState<T[]>(defaultValue);
   const selectedValues = isControlled ? value : internalSelectedValues;
@@ -235,9 +258,11 @@ const MultiSelect = <T extends string | number>(
     }
   }, [onValueChange, addOptionOnSearchNotFound, isControlled]);
 
+  if (loadError && isPopoverOpen) setIsPopoverOpen(false);
+
   const handleTogglePopover = React.useCallback(() => {
-    setIsPopoverOpen(prev => !prev);
-  }, []);
+    if (!loadError) setIsPopoverOpen(prev => !prev);
+  }, [loadError]);
 
   const clearExtraOptions = React.useCallback(() => {
     const newSelectedValues = selectedValues.slice(0, maxCount);
@@ -267,89 +292,151 @@ const MultiSelect = <T extends string | number>(
         setIsWrapped(false);
       }
     }
-  }, [selectedValues]);
+  }, [selectedValues, loadError]);
+
+  const isRetrying = loadError && loading;
+  const canRetry = loadError && onRetry && !(disabled || loading);
 
   return (
-    <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen} modal={modalPopover}>
+    <Popover open={isPopoverOpen} onOpenChange={open => setIsPopoverOpen(open && !loadError)} modal={modalPopover}>
       <PopoverTrigger asChild>
         <Button
-          ref={ref}
+          ref={setTriggerRef}
           variant="text"
-          loading={loading}
+          loading={loading && !loadError}
           disabled={disabled}
+          aria-busy={loading || undefined}
           type="button"
           {...props}
           onClick={handleTogglePopover}
+          aria-disabled={isRetrying || props["aria-disabled"]}
+          aria-description={canRetry ? [props["aria-description"], retryText].filter(Boolean).join(" ") : props["aria-description"]}
+          onKeyDown={event => {
+            onKeyDown?.(event);
+            if (event.defaultPrevented || !loadError || disabled) return;
+
+            if (onRetry && (event.key === "Enter" || event.key === " ")) {
+              event.preventDefault();
+              if (canRetry && !event.repeat) onRetry();
+            }
+          }}
           className={cn(
             "mtx-group mtx-flex mtx-max-h-14 mtx-h-8 mtx-w-full mtx-items-center mtx-justify-between mtx-whitespace-nowrap mtx-rounded-sm mtx-border mtx-border-input mtx-bg-transparent mtx-px-3 mtx-py-1.5 mtx-text-sm mtx-ring-offset-background data-[placeholder]:mtx-text-muted-foreground hover:mtx-border hover:mtx-border-primary hover:mtx-bg-transparent focus:mtx-border focus:mtx-border-primary focus:mtx-outline-none focus:mtx-ring focus:mtx-ring-primary-100 disabled:mtx-cursor-not-allowed disabled:mtx-bg-gray-100 disabled:mtx-text-text-300 disabled:mtx-border-gray-100 [&>span]:mtx-line-clamp-1 [&_svg]:disabled:mtx-text-text-300",
-            isWrapped && "mtx-h-auto mtx-max-h-fit",
+            "aria-disabled:mtx-cursor-not-allowed aria-disabled:mtx-bg-gray-100 aria-disabled:mtx-text-text-300 aria-disabled:mtx-border-gray-100 aria-disabled:hover:mtx-bg-gray-100 aria-disabled:hover:mtx-border-gray-100",
+            !loadError && isWrapped && "mtx-h-auto mtx-max-h-fit",
             className,
           )}
           data-placeholder={!selectedValues.length ? "" : undefined}
           endIcon={
-            <ChevronDown
-              role="button"
-              aria-label="Expand dropdown"
-              className="!mtx-h-4.5 !mtx-w-4.5 mtx-cursor-pointer group-data-[state=open]:mtx-rotate-180 mtx-transition-transform"
-            />
+            loadError ? (
+              <span
+                title={onRetry ? retryText : undefined}
+                className="mtx-inline-flex mtx-shrink-0"
+                onClick={event => {
+                  if (!onRetry) return;
+                  event.stopPropagation();
+                  if (canRetry) onRetry();
+                }}
+              >
+                <Refresh
+                  className={cn(
+                    "mtx-size-5 !mtx-text-danger group-disabled:!mtx-text-text-300 group-aria-disabled:!mtx-text-text-300",
+                    loading && "mtx-animate-spin",
+                  )}
+                  aria-hidden="true"
+                />
+              </span>
+            ) : (
+              <ChevronDown
+                role="button"
+                aria-label="Expand dropdown"
+                className="!mtx-h-4.5 !mtx-w-4.5 mtx-cursor-pointer group-data-[state=open]:mtx-rotate-180 mtx-transition-transform"
+              />
+            )
           }
         >
-          <>
-            {selectedValues.length > 0 ? (
-              <div className="mtx-flex mtx-justify-between mtx-items-center mtx-w-full">
-                <div className="mtx-flex mtx-flex-wrap mtx-items-center mtx-gap-2" ref={containerRef}>
-                  {selectedValues.slice(0, maxCount).map(value => {
-                    const option = options.get(value);
-                    const IconComponent = option?.icon;
-                    return (
-                      <Status key={value} className={cn(multiSelectVariants({ variant }), { "text-gray-400 bg-gray-200": disabled || loading })}>
-                        <XMark
-                          className="mtx-h-4 mtx-w-4 mtx-cursor-pointer"
+          {loadError ? (
+            <span className="mtx-truncate mtx-text-xs mtx-text-danger group-disabled:mtx-text-text-300 group-aria-disabled:mtx-text-text-300">
+              {loadErrorText}
+            </span>
+          ) : (
+            <>
+              {selectedValues.length > 0 ? (
+                <div className="mtx-flex mtx-justify-between mtx-items-center mtx-w-full">
+                  <div className="mtx-flex mtx-flex-wrap mtx-items-center mtx-gap-2" ref={containerRef}>
+                    {selectedValues.slice(0, maxCount).map(value => {
+                      const option = options.get(value);
+                      const IconComponent = option?.icon;
+                      return (
+                        <Status key={value} className={cn(multiSelectVariants({ variant }), { "text-gray-400 bg-gray-200": disabled || loading })}>
+                          <XMark
+                            className="mtx-h-4 mtx-w-4 mtx-cursor-pointer"
+                            onClick={event => {
+                              event.stopPropagation();
+                              toggleOption(value);
+                            }}
+                          />
+                          {IconComponent && <IconComponent className="mtx-h-4 mtx-w-4 mtx-mr-2" />}
+                          {option?.label}
+                        </Status>
+                      );
+                    })}
+                    {selectedValues.length > maxCount && (
+                      <Status className={cn(multiSelectVariants({ variant }))}>
+                        {`+ ${selectedValues.length - maxCount} ${moreText}`}
+                        <CircleXmark
+                          role="button"
+                          className="mtx-ml-2 mtx-h-4.5 mtx-w-4.5 mtx-cursor-pointer"
                           onClick={event => {
                             event.stopPropagation();
-                            toggleOption(value);
+                            clearExtraOptions();
                           }}
                         />
-                        {IconComponent && <IconComponent className="mtx-h-4 mtx-w-4 mtx-mr-2" />}
-                        {option?.label}
                       </Status>
-                    );
-                  })}
-                  {selectedValues.length > maxCount && (
-                    <Status className={cn(multiSelectVariants({ variant }))}>
-                      {`+ ${selectedValues.length - maxCount} ${moreText}`}
-                      <CircleXmark
-                        role="button"
-                        className="mtx-ml-2 mtx-h-4.5 mtx-w-4.5 mtx-cursor-pointer"
-                        onClick={event => {
-                          event.stopPropagation();
-                          clearExtraOptions();
-                        }}
-                      />
-                    </Status>
-                  )}
-                  {loading && loadingText ? loadingText : null}
+                    )}
+                    {loading && loadingText ? loadingText : null}
+                  </div>
+                  <div className="mtx-flex mtx-items-center mtx-justify-between mtx-gap-1">
+                    <XMark
+                      role="button"
+                      className="mtx-h-5 mtx-w-5 mtx-text-muted-foreground mtx-cursor-pointer"
+                      onClick={event => {
+                        event.stopPropagation();
+                        handleClear();
+                      }}
+                      aria-label="Clear"
+                    />
+                    <Separator orientation="vertical" className="mtx-flex mtx-min-h-5 mtx-h-full" />
+                  </div>
                 </div>
-                <div className="mtx-flex mtx-items-center mtx-justify-between mtx-gap-1">
-                  <XMark
-                    role="button"
-                    className="mtx-h-5 mtx-w-5 mtx-text-muted-foreground mtx-cursor-pointer"
-                    onClick={event => {
-                      event.stopPropagation();
-                      handleClear();
-                    }}
-                    aria-label="Clear"
-                  />
-                  <Separator orientation="vertical" className="mtx-flex mtx-min-h-5 mtx-h-full" />
-                </div>
-              </div>
-            ) : (
-              <>{loading && loadingText ? loadingText : placeholder}</>
-            )}
-          </>
+              ) : (
+                <>{loading && loadingText ? loadingText : placeholder}</>
+              )}
+            </>
+          )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="mtx-w-auto mtx-p-0" align="start" onEscapeKeyDown={() => setIsPopoverOpen(false)}>
+      {loadError && (
+        <span role="alert" className="mtx-sr-only">
+          {loadErrorText}
+        </span>
+      )}
+      {loadError && onRetry && !disabled && (
+        <button
+          type="button"
+          className="mtx-sr-only"
+          tabIndex={-1}
+          disabled={loading}
+          onClick={() => {
+            triggerRef.current?.focus();
+            onRetry();
+          }}
+        >
+          {retryText}
+        </button>
+      )}
+
+      <PopoverContent className={cn("mtx-w-auto mtx-p-0", loadError && "!mtx-hidden")} align="start" onEscapeKeyDown={() => setIsPopoverOpen(false)}>
         <Command className="mtx-w-[--radix-popper-anchor-width] mtx-max-h-[--radix-popper-available-height]">
           <CommandInput
             placeholder={searchText}
@@ -374,9 +461,9 @@ const MultiSelect = <T extends string | number>(
             }
           />
           <CommandList className="">
-            <CommandEmpty>{noResultsText}</CommandEmpty>
+            {!loading && (!loadError || options.size > 0) && <CommandEmpty>{noResultsText}</CommandEmpty>}
             <CommandGroup>
-              {showSelectAll && (
+              {showSelectAll && ((!loadError && !loading) || options.size > 0) && (
                 <CommandItem key="all" onSelect={toggleAll} className="mtx-cursor-pointer">
                   <div
                     className={cn(

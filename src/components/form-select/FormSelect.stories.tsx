@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
-import type { ReactNode } from "react";
+
+import { useEffect, useState, type ReactNode } from "react";
 import { FormSelect } from "./FormSelect";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -100,6 +101,39 @@ export const Default: Story = {
       <Button type="submit">Submit</Button>
     </FormSelectWrapper>
   ),
+};
+
+export const LoadError: Story = {
+  args: {
+    name: "item",
+    label: "Item",
+    required: true,
+    className: "mtx-w-96",
+    options: [
+      { label: "Option 1", value: "1" },
+      { label: "Option 2", value: "2" },
+    ],
+  },
+  parameters: { docs: { description: { story: "Retry from the item field, then select an item and submit." } } },
+  render: function Render(args) {
+    const [status, setStatus] = useState<"failed" | "retrying" | "loaded">("failed");
+    const loading = status === "retrying";
+    const loaded = status === "loaded";
+
+    useEffect(() => {
+      if (!loading) return;
+
+      const timeout = setTimeout(() => setStatus("loaded"), 3000);
+      return () => clearTimeout(timeout);
+    }, [loading]);
+
+    return (
+      <FormSelectWrapper>
+        <FormSelect {...args} loading={loading} loadError={!loaded} onRetry={() => setStatus("retrying")} options={loaded ? args.options : []} />
+        <Button type="submit">Submit</Button>
+      </FormSelectWrapper>
+    );
+  },
 };
 
 export default meta;

@@ -1,14 +1,23 @@
 "use client";
 
 import React, { useMemo, useRef } from "react";
-import { Check, ChevronDown, Plus, XMark } from "@trsys-tech/matrix-icons";
+import { Check, ChevronDown, Plus, Refresh, XMark } from "@trsys-tech/matrix-icons";
 
 import { cn } from "../../lib/utils";
 import { Button } from "../button/Button";
 import { Popover, PopoverContent, PopoverTrigger } from "../popover/Popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "../command/Command";
 
-type ComboboxProps<T extends string | number> = React.HTMLAttributes<HTMLButtonElement> & {
+type ComboboxProps<T extends string | number> = {
+  /** Whether loading the options failed. */
+  loadError?: boolean;
+  /** Message displayed in the field after a load failure. */
+  loadErrorText?: string;
+  /** Called when the user activates retry. */
+  onRetry?: () => void;
+  /** Accessible label and tooltip for retry. */
+  retryText?: string;
+
   /**
    * The options to display in the combobox.
    * Each option should have a label and a value.
@@ -106,32 +115,47 @@ type ComboboxProps<T extends string | number> = React.HTMLAttributes<HTMLButtonE
    * Extra content to be displayed in the combobox dropdown.
    */
   extraContent?: React.ReactNode;
-};
+} & React.HTMLAttributes<HTMLButtonElement>;
 
 const getOptionKeyword = (option: ComboboxProps<string | number>["options"][number]) => ("keyword" in option ? option.keyword : option.label);
 const normalizeSearchText = (text: string) => text.trim().toLocaleLowerCase();
 
-const Combobox = <T extends string | number>({
-  onValueChange,
-  options,
-  value,
-  className,
-  clearable = false,
-  closeOnSelect = true,
-  loading,
-  disabled,
-  placeholder = "Select an option",
-  searchText = "Search...",
-  noResultsText = "No results found",
-  loadingText = "Loading...",
-  emptyOptionsText = "No Items",
-  showSearchInput = true,
-  addOptionOnSearchNotFound = false,
-  modalPopover,
-  extraContent,
-  ...props
-}: ComboboxProps<T>) => {
+function Combobox<T extends string | number>(props: ComboboxProps<T>, ref: React.ForwardedRef<HTMLButtonElement>) {
+  const {
+    onValueChange,
+    onKeyDown,
+    options,
+    value,
+    className,
+    clearable = false,
+    closeOnSelect = true,
+    loading,
+    loadError,
+    loadErrorText = "Unable to load options.",
+    onRetry,
+    retryText = "Retry",
+    disabled,
+    placeholder = "Select an option",
+    searchText = "Search...",
+    noResultsText = "No results found",
+    loadingText = "Loading...",
+    emptyOptionsText = "No Items",
+    showSearchInput = true,
+    addOptionOnSearchNotFound = false,
+    modalPopover,
+    extraContent,
+    ...triggerProps
+  } = props;
   const [isPopoverOpen, setIsPopoverOpen] = React.useState(false);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const setTriggerRef = React.useCallback(
+    (trigger: HTMLButtonElement | null) => {
+      triggerRef.current = trigger;
+      if (typeof ref === "function") return ref(trigger);
+      if (ref) ref.current = trigger;
+    },
+    [ref],
+  );
   const commandRef = useRef<HTMLDivElement>(null);
   const [searchValue, setSearchValue] = React.useState("");
   const [addedOptions, setAddedOptions] = React.useState<{ label: string; value: T }[]>([]);
@@ -147,10 +171,19 @@ const Combobox = <T extends string | number>({
       option => normalizeSearchText(String(option.value)) === normalizedSearch || normalizeSearchText(getOptionKeyword(option)) === normalizedSearch,
     );
 
-  const handleOpenChange = React.useCallback((open: boolean) => {
-    setIsPopoverOpen(open);
-    if (!open) setSearchValue("");
-  }, []);
+  if (loadError && isPopoverOpen) {
+    setIsPopoverOpen(false);
+    setSearchValue("");
+  }
+
+  const handleOpenChange = React.useCallback(
+    (open: boolean) => {
+      if (open && loadError) return;
+      setIsPopoverOpen(open);
+      if (!open) setSearchValue("");
+    },
+    [loadError],
+  );
 
   const handleAddOption = React.useCallback(() => {
     if (!canAddOption) return;
@@ -219,38 +252,79 @@ const Combobox = <T extends string | number>({
     return allOptions.find(option => option.value === value)?.label || placeholder;
   }, [showPlaceholder, value, allOptions, placeholder, loading, loadingText]);
 
+  const isRetrying = loadError && loading;
+  const canRetry = loadError && onRetry && !(disabled || loading);
+
   return (
     <Popover open={isPopoverOpen} onOpenChange={handleOpenChange} modal={modalPopover}>
       <PopoverTrigger asChild>
         <Button
+          ref={setTriggerRef}
           variant="text"
           role="combobox"
           type="button"
           aria-expanded={isPopoverOpen}
           className={cn(
             "mtx-group mtx-flex mtx-h-8 mtx-w-full mtx-items-center mtx-justify-between mtx-whitespace-nowrap mtx-overflow-hidden mtx-rounded-sm mtx-border mtx-border-input mtx-bg-transparent mtx-px-3 mtx-py-1.5 mtx-text-xs mtx-ring-offset-background data-[placeholder]:mtx-text-muted-foreground hover:mtx-border hover:mtx-border-primary hover:mtx-bg-transparent focus:mtx-border focus:mtx-border-primary focus:mtx-outline-none focus:mtx-ring focus:mtx-ring-primary-100 disabled:mtx-cursor-not-allowed disabled:mtx-bg-gray-100 disabled:mtx-text-text-300 disabled:mtx-border-gray-100 [&_svg]:disabled:mtx-text-text-300",
+            "aria-disabled:mtx-cursor-not-allowed aria-disabled:mtx-bg-gray-100 aria-disabled:mtx-text-text-300 aria-disabled:mtx-border-gray-100 aria-disabled:hover:mtx-bg-gray-100 aria-disabled:hover:mtx-border-gray-100",
             className,
           )}
           data-value={value}
           data-placeholder={showPlaceholder ? "" : undefined}
-          loading={loading}
+          loading={loading && !loadError}
           disabled={disabled}
+          aria-busy={loading || undefined}
+          aria-description={canRetry ? retryText : undefined}
+          onKeyDown={event => {
+            onKeyDown?.(event);
+            if (event.defaultPrevented || !loadError || disabled) return;
+
+            if (onRetry && (event.key === "Enter" || event.key === " ")) {
+              event.preventDefault();
+              if (canRetry && !event.repeat) onRetry();
+            }
+          }}
           endIcon={
-            <ChevronDown
-              role="button"
-              aria-label="Expand dropdown"
-              className="!mtx-h-4.5 !mtx-w-4.5 mtx-cursor-pointer group-data-[state=open]:mtx-rotate-180 mtx-transition-transform mtx-ms-auto"
-            />
+            loadError ? (
+              <span
+                title={onRetry ? retryText : undefined}
+                className="mtx-inline-flex mtx-shrink-0"
+                onClick={event => {
+                  if (!onRetry) return;
+                  event.stopPropagation();
+                  if (canRetry) onRetry();
+                }}
+              >
+                <Refresh
+                  className={cn(
+                    "mtx-size-5 !mtx-text-danger group-disabled:!mtx-text-text-300 group-aria-disabled:!mtx-text-text-300",
+                    loading && "mtx-animate-spin",
+                  )}
+                  aria-hidden="true"
+                />
+              </span>
+            ) : (
+              <ChevronDown
+                role="button"
+                aria-label="Expand dropdown"
+                className="!mtx-h-4.5 !mtx-w-4.5 mtx-cursor-pointer group-data-[state=open]:mtx-rotate-180 mtx-transition-transform mtx-ms-auto"
+              />
+            )
           }
-          {...props}
+          {...triggerProps}
+          aria-disabled={isRetrying || triggerProps["aria-disabled"]}
         >
           <span className="mtx-text-start mtx-text-ellipsis mtx-whitespace-nowrap mtx-overflow-hidden mtx-flex-1 mtx-max-w-[calc(100%-24px)]">
-            {label}
+            {loadError ? (
+              <span className={cn("mtx-text-danger group-disabled:mtx-text-text-300 group-aria-disabled:mtx-text-text-300")}>{loadErrorText}</span>
+            ) : (
+              label
+            )}
           </span>
-          {clearable && value !== undefined && value !== null ? (
+          {!loadError && clearable && value !== undefined && value !== null ? (
             <span
               onClick={handleClear}
-              className="mtx-p-0 mtx-rounded-sm mtx-text-xs mtx-font-normal mtx-transition-colors focus-visible:mtx-outline-none disabled:mtx-pointer-events-none disabled:mtx-bg-muted disabled:mtx-text-gray-500 mtx-text-primary hover:mtx-bg-primary-50 focus:mtx-bg-transparent focus:mtx-ring active:mtx-bg-primary-50 active:mtx-text-primary-700 [&>svg]:mtx-h-4.5 [&>svg]:mtx-w-4.5"
+              className="mtx-p-0 mtx-rounded-sm mtx-text-xs mtx-font-normal mtx-transition-colors focus-visible:mtx-outline-none disabled:mtx-pointer-events-none disabled:mtx-bg-muted disabled:mtx-text-text-300 mtx-text-primary hover:mtx-bg-primary-50 focus:mtx-bg-transparent focus:mtx-ring active:mtx-bg-primary-50 active:mtx-text-primary-700 [&>svg]:mtx-h-4.5 [&>svg]:mtx-w-4.5"
               role="button"
               aria-label="Clear selection"
             >
@@ -259,7 +333,28 @@ const Combobox = <T extends string | number>({
           ) : null}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="mtx-w-auto mtx-p-0" align="start" onOpenAutoFocus={handleOpenAutoFocus}>
+      {loadError && (
+        <span role="alert" className="mtx-sr-only">
+          {loadErrorText}
+        </span>
+      )}
+
+      {loadError && onRetry && !disabled && (
+        <button
+          type="button"
+          className="mtx-sr-only"
+          tabIndex={-1}
+          disabled={loading}
+          onClick={() => {
+            triggerRef.current?.focus();
+            onRetry();
+          }}
+        >
+          {retryText}
+        </button>
+      )}
+
+      <PopoverContent className={cn("mtx-w-auto mtx-p-0", loadError && "!mtx-hidden")} align="start" onOpenAutoFocus={handleOpenAutoFocus}>
         <Command
           className="mtx-w-[--radix-popper-anchor-width] focus-visible:mtx-outline-none"
           filter={handleFilter}
@@ -292,8 +387,8 @@ const Combobox = <T extends string | number>({
           )}
           {extraContent}
           <CommandList>
-            {!loading && <CommandEmpty>{noResultsText}</CommandEmpty>}
-            {!loading && !allOptions.length ? (
+            {!loading && (!loadError || allOptions.length > 0) && <CommandEmpty>{noResultsText}</CommandEmpty>}
+            {!loading && !loadError && !allOptions.length ? (
               <CommandItem value="8fdcaeb67c8ad943c80fe54c3b1059b700d9254389a38a4a1fc39a6eee7564623" disabled>
                 {emptyOptionsText}
               </CommandItem>
@@ -316,5 +411,12 @@ const Combobox = <T extends string | number>({
       </PopoverContent>
     </Popover>
   );
-};
-export { Combobox, type ComboboxProps };
+}
+
+const ForwardedCombobox = React.forwardRef(Combobox) as (<T extends string | number>(
+  props: ComboboxProps<T> & { ref?: React.Ref<HTMLButtonElement> },
+) => React.ReactElement) & { displayName?: string };
+
+ForwardedCombobox.displayName = "Combobox";
+
+export { ForwardedCombobox as Combobox, type ComboboxProps };

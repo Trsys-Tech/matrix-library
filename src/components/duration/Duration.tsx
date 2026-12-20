@@ -38,7 +38,7 @@ interface DurationProps extends React.HTMLAttributes<HTMLDivElement>, VariantPro
 
 const Duration = React.forwardRef<HTMLInputElement, DurationProps>(
   (
-    { className, slotProps, endAdornment, startAdornment, size, value: _value, onChange, defaultValue, disabled, showSeconds = false, ...props },
+    { className, slotProps, endAdornment, startAdornment, size, value: _value, onChange, defaultValue, disabled, showSeconds = false, id, ...props },
     ref,
   ) => {
     const getFormattedValue = React.useCallback(
@@ -212,6 +212,7 @@ const Duration = React.forwardRef<HTMLInputElement, DurationProps>(
           onKeyDown={handleKeyDown}
           onChange={() => {}}
           value={value}
+          id={id}
           placeholder={showSeconds ? "HH:MM:SS" : "HH:MM"}
           disabled={disabled}
           {...(slotProps?.inputProps ?? {})}

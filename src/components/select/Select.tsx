@@ -1,27 +1,55 @@
 "use client";
 
 import * as React from "react";
-import { Check, ChevronDown, ChevronUp, XMark } from "@trsys-tech/matrix-icons";
+import { Check, ChevronDown, ChevronUp, Refresh, Spinner, XMark } from "@trsys-tech/matrix-icons";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import type { SelectValueProps, SelectGroupProps } from "@radix-ui/react-select";
 
 import { cn } from "../../lib/utils";
 
-type ClearSelectContextValue = {
+type SelectContextValue = {
   onClear: () => void;
   value: string | undefined;
+  disabled?: boolean;
+  loadError?: boolean;
+  setLoadError?: (loadError: boolean) => void;
 };
 
-const SelectContext = React.createContext<ClearSelectContextValue>({ onClear: () => {}, value: undefined });
+const SelectContext = React.createContext<SelectContextValue>({ onClear: () => {}, value: undefined });
 
-const Select = ({ onValueChange, value, ...props }: SelectPrimitive.SelectProps) => {
+const Select = ({ onValueChange, value, disabled, open, defaultOpen, onOpenChange, ...props }: SelectPrimitive.SelectProps) => {
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen ?? false);
+  const [loadError, setLoadError] = React.useState(false);
+  const isOpen = (open ?? uncontrolledOpen) && !loadError;
+  const wasOpen = React.useRef(false);
+
+  if (loadError && uncontrolledOpen) setUncontrolledOpen(false);
+
+  React.useLayoutEffect(() => {
+    const closedOnError = wasOpen.current && loadError;
+    wasOpen.current = isOpen;
+    if (closedOnError) onOpenChange?.(false);
+  }, [isOpen, loadError, onOpenChange]);
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (nextOpen && loadError) return;
+    if (open === undefined) setUncontrolledOpen(nextOpen);
+    onOpenChange?.(nextOpen);
+  };
   const onClear = () => {
     onValueChange?.("");
   };
 
   return (
-    <SelectContext.Provider value={{ onClear, value }}>
-      <SelectPrimitive.Root {...props} value={value} onValueChange={onValueChange} />
+    <SelectContext.Provider value={{ onClear, value, disabled, loadError, setLoadError }}>
+      <SelectPrimitive.Root
+        {...props}
+        open={isOpen}
+        onOpenChange={handleOpenChange}
+        disabled={disabled}
+        value={value}
+        onValueChange={onValueChange}
+      />
     </SelectContext.Provider>
   );
 };
@@ -34,38 +62,150 @@ const SelectValue = SelectPrimitive.Value;
 
 type SelectTriggerProps = React.ComponentProps<typeof SelectPrimitive.Trigger> & {
   clearable?: boolean;
+  /** Whether the options are currently loading. */
+  loading?: boolean;
+  /** Whether loading the options failed. */
+  loadError?: boolean;
+  /** Message displayed in the field after a load failure. */
+  loadErrorText?: string;
+  /** Called when the user activates retry. */
+  onRetry?: () => void;
+  /** Accessible label and tooltip for retry. */
+  retryText?: string;
 };
 
 const SelectTrigger = React.forwardRef<React.ElementRef<typeof SelectPrimitive.Trigger>, SelectTriggerProps>(
-  ({ className, children, clearable, ...props }: SelectTriggerProps, ref) => {
-    const { onClear, value } = React.useContext(SelectContext);
+  (
+    {
+      className,
+      children,
+      clearable,
+      onKeyDown,
+      disabled,
+      loading,
+      loadError,
+      loadErrorText = "Unable to load options.",
+      onRetry,
+      retryText = "Retry",
+      ...props
+    },
+    ref,
+  ) => {
+    const { onClear, value, disabled: rootDisabled, setLoadError } = React.useContext(SelectContext);
+    const triggerRef = React.useRef<HTMLButtonElement | null>(null);
+    const setTriggerRef = React.useCallback(
+      (trigger: HTMLButtonElement | null) => {
+        triggerRef.current = trigger;
+        if (typeof ref === "function") return ref(trigger);
+        if (ref) ref.current = trigger;
+      },
+      [ref],
+    );
+    const isRetrying = loadError && loading;
+    const canRetry = loadError && onRetry && !(disabled || rootDisabled || loading);
+
+    React.useLayoutEffect(() => {
+      setLoadError?.(Boolean(loadError));
+      return () => setLoadError?.(false);
+    }, [loadError, setLoadError]);
 
     const handlePointerDown = (e: React.PointerEvent) => {
       e.stopPropagation();
     };
 
     return (
-      <SelectPrimitive.Trigger
-        ref={ref}
-        className={cn(
-          "mtx-group mtx-flex mtx-h-8 mtx-w-full mtx-items-center mtx-justify-between mtx-whitespace-nowrap mtx-rounded-sm mtx-border mtx-border-input mtx-bg-transparent mtx-px-3 mtx-py-2 mtx-text-xs mtx-ring-offset-background data-[placeholder]:mtx-text-muted-foreground hover:mtx-border hover:mtx-border-primary focus:mtx-border focus:mtx-border-primary focus:mtx-outline-none focus:mtx-ring focus:mtx-ring-primary-100 disabled:mtx-cursor-not-allowed disabled:mtx-bg-gray-100 disabled:mtx-text-text-300 disabled:mtx-border-none [&>span]:mtx-line-clamp-1 [&_svg]:disabled:mtx-text-text-300",
-          className,
+      <>
+        <SelectPrimitive.Trigger
+          ref={setTriggerRef}
+          className={cn(
+            "mtx-group mtx-flex mtx-h-8 mtx-w-full mtx-items-center mtx-justify-between mtx-whitespace-nowrap mtx-rounded-sm mtx-border mtx-border-input mtx-bg-transparent mtx-px-3 mtx-py-2 mtx-text-xs mtx-ring-offset-background data-[placeholder]:mtx-text-muted-foreground hover:mtx-border hover:mtx-border-primary focus:mtx-border focus:mtx-border-primary focus:mtx-outline-none focus:mtx-ring focus:mtx-ring-primary-100 disabled:mtx-cursor-not-allowed disabled:mtx-bg-gray-100 disabled:mtx-text-text-300 disabled:mtx-border-none [&>span]:mtx-line-clamp-1 [&_svg]:disabled:mtx-text-text-300",
+            "aria-disabled:mtx-cursor-not-allowed aria-disabled:mtx-bg-gray-100 aria-disabled:mtx-text-text-300 aria-disabled:mtx-border-none aria-disabled:hover:mtx-bg-gray-100 aria-disabled:hover:mtx-border-none",
+            className,
+          )}
+          disabled={disabled}
+          aria-busy={loading || undefined}
+          data-value={value}
+          aria-description={canRetry ? retryText : undefined}
+          onKeyDown={event => {
+            onKeyDown?.(event);
+            if (event.defaultPrevented || !loadError || disabled || rootDisabled) return;
+
+            const isActivationKey = event.key === "Enter" || event.key === " ";
+            if (isActivationKey || event.key === "ArrowDown" || event.key === "ArrowUp" || event.key.length === 1) {
+              event.preventDefault();
+            }
+            if (isActivationKey && canRetry && !event.repeat) onRetry?.();
+          }}
+          {...props}
+          aria-disabled={isRetrying || props["aria-disabled"]}
+        >
+          {loadError ? (
+            <>
+              <span className="mtx-sr-only">{children}</span>
+              <span className="mtx-truncate mtx-text-danger group-disabled:mtx-text-text-300 group-aria-disabled:mtx-text-text-300">
+                {loadErrorText}
+              </span>
+              <SelectPrimitive.Icon asChild>
+                <span
+                  title={onRetry ? retryText : undefined}
+                  className="mtx-inline-flex mtx-shrink-0"
+                  onPointerDown={onRetry ? handlePointerDown : undefined}
+                  onClick={event => {
+                    if (!onRetry) return;
+                    event.stopPropagation();
+                    if (canRetry) onRetry();
+                  }}
+                >
+                  <Refresh
+                    className={cn(
+                      "mtx-size-5 !mtx-text-danger group-disabled:!mtx-text-text-300 group-aria-disabled:!mtx-text-text-300",
+                      loading && "mtx-animate-spin",
+                    )}
+                    aria-hidden="true"
+                  />
+                </span>
+              </SelectPrimitive.Icon>
+            </>
+          ) : (
+            <>
+              {children}
+              <div className="mtx-flex mtx-items-center mtx-gap-2">
+                {clearable && value ? (
+                  <SelectPrimitive.Icon asChild onPointerDown={handlePointerDown} onClickCapture={onClear}>
+                    <XMark className="mtx-h-4.5 mtx-w-4.5" />
+                  </SelectPrimitive.Icon>
+                ) : null}
+                <SelectPrimitive.Icon asChild>
+                  {loading ? (
+                    <Spinner className="mtx-h-4.5 mtx-w-4.5 mtx-text-primary" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="mtx-h-4.5 mtx-w-4.5 mtx-text-primary group-data-[state=open]:mtx-rotate-180 mtx-transition-transform" />
+                  )}
+                </SelectPrimitive.Icon>
+              </div>
+            </>
+          )}
+        </SelectPrimitive.Trigger>
+        {loadError && (
+          <span role="alert" className="mtx-sr-only">
+            {loadErrorText}
+          </span>
         )}
-        data-value={value}
-        {...props}
-      >
-        {children}
-        <div className="mtx-flex mtx-items-center mtx-gap-2">
-          {clearable && value ? (
-            <SelectPrimitive.Icon asChild onPointerDown={handlePointerDown} onClickCapture={onClear}>
-              <XMark className="mtx-h-4.5 mtx-w-4.5" />
-            </SelectPrimitive.Icon>
-          ) : null}
-          <SelectPrimitive.Icon asChild>
-            <ChevronDown className="mtx-h-4.5 mtx-w-4.5 mtx-text-primary group-data-[state=open]:mtx-rotate-180 mtx-transition-transform" />
-          </SelectPrimitive.Icon>
-        </div>
-      </SelectPrimitive.Trigger>
+        {loadError && onRetry && !(disabled || rootDisabled) && (
+          <button
+            type="button"
+            className="mtx-sr-only"
+            tabIndex={-1}
+            disabled={loading}
+            onClick={() => {
+              triggerRef.current?.focus();
+              onRetry();
+            }}
+          >
+            {retryText}
+          </button>
+        )}
+      </>
     );
   },
 );
@@ -105,32 +245,37 @@ type SelectScrollDownButtonProps = React.ComponentProps<typeof SelectScrollDownB
 const SelectContent = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content>
->(({ className, children, position = "popper", ...props }, ref) => (
-  <SelectPrimitive.Portal>
-    <SelectPrimitive.Content
-      ref={ref}
-      className={cn(
-        "mtx-relative mtx-z-50 mtx-max-h-96 mtx-min-w-[8rem] mtx-overflow-hidden mtx-rounded-md mtx-border mtx-bg-popover mtx-text-popover-foreground mtx-shadow-md data-[state=open]:mtx-animate-in data-[state=closed]:mtx-animate-out data-[state=closed]:mtx-fade-out-0 data-[state=open]:mtx-fade-in-0 data-[state=closed]:mtx-zoom-out-95 data-[state=open]:mtx-zoom-in-95 data-[side=bottom]:mtx-slide-in-from-top-2 data-[side=left]:mtx-slide-in-from-right-2 data-[side=right]:mtx-slide-in-from-left-2 data-[side=top]:mtx-slide-in-from-bottom-2",
-        position === "popper" &&
-          "data-[side=bottom]:mtx-translate-y-1 data-[side=left]:-mtx-translate-x-1 data-[side=right]:mtx-translate-x-1 data-[side=top]:-mtx-translate-y-1 mtx-max-h-[--radix-select-content-available-height]",
-        className,
-      )}
-      position={position}
-      {...props}
-    >
-      <SelectScrollUpButton />
-      <SelectPrimitive.Viewport
+>(({ className, children, position = "popper", ...props }, ref) => {
+  const { loadError } = React.useContext(SelectContext);
+
+  return (
+    <SelectPrimitive.Portal>
+      <SelectPrimitive.Content
+        ref={ref}
         className={cn(
-          "mtx-p-1",
-          position === "popper" && "mtx-h-[var(--radix-select-trigger-height)] mtx-w-full mtx-min-w-[var(--radix-select-trigger-width)]",
+          "mtx-relative mtx-z-50 mtx-max-h-96 mtx-min-w-[8rem] mtx-overflow-hidden mtx-rounded-md mtx-border mtx-bg-popover mtx-text-popover-foreground mtx-shadow-md data-[state=open]:mtx-animate-in data-[state=closed]:mtx-animate-out data-[state=closed]:mtx-fade-out-0 data-[state=open]:mtx-fade-in-0 data-[state=closed]:mtx-zoom-out-95 data-[state=open]:mtx-zoom-in-95 data-[side=bottom]:mtx-slide-in-from-top-2 data-[side=left]:mtx-slide-in-from-right-2 data-[side=right]:mtx-slide-in-from-left-2 data-[side=top]:mtx-slide-in-from-bottom-2",
+          position === "popper" &&
+            "data-[side=bottom]:mtx-translate-y-1 data-[side=left]:-mtx-translate-x-1 data-[side=right]:mtx-translate-x-1 data-[side=top]:-mtx-translate-y-1 mtx-max-h-[--radix-select-content-available-height]",
+          className,
+          loadError && "!mtx-hidden",
         )}
+        position={position}
+        {...props}
       >
-        {children}
-      </SelectPrimitive.Viewport>
-      <SelectScrollDownButton />
-    </SelectPrimitive.Content>
-  </SelectPrimitive.Portal>
-));
+        <SelectScrollUpButton />
+        <SelectPrimitive.Viewport
+          className={cn(
+            "mtx-p-1",
+            position === "popper" && "mtx-h-[var(--radix-select-trigger-height)] mtx-w-full mtx-min-w-[var(--radix-select-trigger-width)]",
+          )}
+        >
+          {children}
+        </SelectPrimitive.Viewport>
+        <SelectScrollDownButton />
+      </SelectPrimitive.Content>
+    </SelectPrimitive.Portal>
+  );
+});
 SelectContent.displayName = SelectPrimitive.Content.displayName;
 type SelectContentProps = React.ComponentProps<typeof SelectContent>;
 

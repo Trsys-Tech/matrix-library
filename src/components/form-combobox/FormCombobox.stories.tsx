@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
+
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { Form } from "../form/Form";
 import { FormCombobox } from "./FormCombobox";
@@ -176,6 +177,30 @@ export const ProgrammaticChanges: Story = {
           </Button>
         </form>
       </Form>
+    );
+  },
+};
+
+export const LoadError: Story = {
+  args: { name: "name", label: "Car", options: cars, required: true, className: "mtx-w-full" },
+  parameters: { docs: { description: { story: "Retry from the car field, then select a car and submit." } } },
+  render: function Render(args) {
+    const [status, setStatus] = useState<"failed" | "retrying" | "loaded">("failed");
+    const loading = status === "retrying";
+    const loaded = status === "loaded";
+
+    useEffect(() => {
+      if (!loading) return;
+
+      const timeout = setTimeout(() => setStatus("loaded"), 3000);
+      return () => clearTimeout(timeout);
+    }, [loading]);
+
+    return (
+      <FormWrapper>
+        <FormCombobox {...args} loading={loading} loadError={!loaded} onRetry={() => setStatus("retrying")} options={loaded ? args.options : []} />
+        <Button type="submit">Submit</Button>
+      </FormWrapper>
     );
   },
 };
