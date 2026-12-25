@@ -34,7 +34,7 @@ const U = (x) => {
         ) }),
         /* @__PURE__ */ i(k, { ...e?.formLabelProps ?? {}, className: y("mtx-text-text", e?.formLabelProps?.className), children: [
           f,
-          c && /* @__PURE__ */ r("span", { className: "mtx-text-danger mtx-text-sm mtx-leading-4", children: "*" })
+          c && /* @__PURE__ */ r("span", { className: "mtx-text-danger mtx-text-sm mtx-leading-3", children: "*" })
         ] }),
         /* @__PURE__ */ r(F, { ...e?.formMessageProps ?? {} })
       ] })

@@ -17,7 +17,7 @@ const C = (i) => {
         return /* @__PURE__ */ d(f, { ...F, children: [
           /* @__PURE__ */ d(g, { ...e?.formLabelProps ?? {}, children: [
             u,
-            s && /* @__PURE__ */ r("span", { className: "mtx-text-danger mtx-text-sm mtx-leading-4", children: "*" })
+            s && /* @__PURE__ */ r("span", { className: "mtx-text-danger mtx-text-sm mtx-leading-3", children: "*" })
           ] }),
           /* @__PURE__ */ r(h, { ...e?.formControlProps ?? {}, children: /* @__PURE__ */ r(
             v,

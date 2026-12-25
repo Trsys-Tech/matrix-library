@@ -15,7 +15,7 @@ const j = (t) => {
       render: ({ field: m }) => /* @__PURE__ */ s(g, { ...P, children: [
         /* @__PURE__ */ s(h, { ...e?.formLabelProps ?? {}, children: [
           c,
-          u && /* @__PURE__ */ r("span", { className: "mtx-text-danger mtx-text-sm mtx-leading-4", children: "*" })
+          u && /* @__PURE__ */ r("span", { className: "mtx-text-danger mtx-text-sm mtx-leading-3", children: "*" })
         ] }),
         /* @__PURE__ */ r(F, { ...e?.formControlProps ?? {}, children: /* @__PURE__ */ r(
           C,

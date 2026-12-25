@@ -1,324 +1,323 @@
 import { jsxs as N, jsx as m } from "react/jsx-runtime";
-import * as r from "react";
-import { DragDropProvider as Ne, DragOverlay as Te } from "@dnd-kit/react";
-import { useVirtualizer as Le } from "@tanstack/react-virtual";
-import { cn as _t } from "./utils.es.js";
-import { Button as zt } from "./button.es.js";
-import { useDataTable as je, DataTableAlignmentContext as Me } from "./datatablecontext.es.js";
-import { dataTableColumnSensors as Ve } from "./datatablecolumndrag.es.js";
-import { getActiveDataTableCell as Oe } from "./datatablemodel.es.js";
-import { useDataTableInstance as We } from "./usedatatableinstance.es.js";
-import { DataTableHeader as Fe } from "./datatableheader.es.js";
-import { DataTablePagination as $e } from "./datatablepagination.es.js";
-import { DataTableRowView as Xe } from "./datatablerowview.es.js";
-import { useDetailPresence as Je } from "./usedetailpresence.es.js";
-import { useDetailReveal as Ke } from "./usedetailreveal.es.js";
-import { useDataTableColumnDrag as Ue } from "./usedatatablecolumndrag.es.js";
-import { useDataTableMotion as Ge } from "./usedatatablemotion.es.js";
-import { useDataTableApi as He } from "./usedatatableapi.es.js";
-const At = [], Ye = {};
-function qe({
-  rowData: Nt,
-  columnDefs: G,
-  defaultColDef: Tt = Ye,
-  getRowId: Lt,
-  onReady: st,
+import * as n from "react";
+import { DragDropProvider as Le, DragOverlay as Me } from "@dnd-kit/react";
+import { useVirtualizer as Ve } from "@tanstack/react-virtual";
+import { cn as Nt } from "./utils.es.js";
+import { Button as Tt } from "./button.es.js";
+import { useDataTable as Oe, DataTableAlignmentContext as We } from "./datatablecontext.es.js";
+import { dataTableColumnSensors as Fe } from "./datatablecolumndrag.es.js";
+import { getActiveDataTableCell as $e } from "./datatablemodel.es.js";
+import { useDataTableInstance as Xe } from "./usedatatableinstance.es.js";
+import { DataTableHeader as Je } from "./datatableheader.es.js";
+import { DataTablePagination as Ke } from "./datatablepagination.es.js";
+import { DataTableRowView as Ue } from "./datatablerowview.es.js";
+import { useDetailPresence as Ge } from "./usedetailpresence.es.js";
+import { useDetailReveal as He } from "./usedetailreveal.es.js";
+import { useDataTableColumnDrag as Ye } from "./usedatatablecolumndrag.es.js";
+import { useDataTableMotion as qe } from "./usedatatablemotion.es.js";
+import { useDataTableApi as Be } from "./usedatatableapi.es.js";
+const jt = [], Qe = {};
+function Ze({
+  rowData: Lt,
+  columnDefs: U,
+  defaultColDef: Mt = Qe,
+  getRowId: Vt,
+  onReady: ot,
   rowSelection: y,
-  renderSubComponent: M,
-  getRowCanExpand: jt,
-  onSelectionChanged: ot,
-  quickFilterText: Mt,
-  onQuickFilterTextChange: Vt,
-  externalFilter: Ot,
+  renderSubComponent: L,
+  getRowCanExpand: Ot,
+  onSelectionChanged: it,
+  quickFilterText: Wt,
+  onQuickFilterTextChange: Ft,
+  externalFilter: $t,
   loading: l = !1,
-  emptyContent: Wt = "No rows to display",
-  loadingContent: it = "Loading…",
-  rowHeight: V = 40,
+  emptyContent: Xt = "No rows to display",
+  loadingContent: lt = "Loading…",
+  rowHeight: M = 40,
   headerHeight: I = 40,
-  getRowClass: Ft,
-  rowClassRules: $t,
-  pinnedTopRowData: S = At,
-  pinnedBottomRowData: k = At,
-  pagination: O = !1,
-  paginationPageSize: Xt = 25,
-  paginationPageSizeSelector: Jt = [10, 25, 50, 100],
-  virtualize: Kt = !0,
-  overscan: Ut = 8,
-  domLayout: lt = "normal",
-  suppressHorizontalScroll: Gt = !1,
-  editType: at = "cell",
-  suppressClickEdit: Ht = !1,
-  readOnlyEdit: ct = !1,
-  validateRow: dt,
-  onEditCommit: mt,
-  onEditRequest: ut,
-  onEditCancel: ft,
-  onRowClick: Yt,
-  tableOptions: T,
-  containerStyle: H,
-  className: qt,
-  style: Bt,
-  ...gt
-}, Qt) {
+  getRowClass: Jt,
+  rowClassRules: Kt,
+  pinnedTopRowData: S = jt,
+  pinnedBottomRowData: C = jt,
+  pagination: G = !1,
+  paginationPageSize: Ut = 25,
+  paginationPageSizeSelector: Gt = [10, 25, 50, 100],
+  virtualize: Ht = !0,
+  overscan: Yt = 8,
+  domLayout: at = "normal",
+  suppressHorizontalScroll: qt = !1,
+  editType: ct = "cell",
+  suppressClickEdit: Bt = !1,
+  readOnlyEdit: dt = !1,
+  validateRow: mt,
+  onEditCommit: ut,
+  onEditRequest: ft,
+  onEditCancel: gt,
+  onRowClick: Qt,
+  tableOptions: H,
+  containerStyle: Y,
+  className: Zt,
+  style: te,
+  ...pt
+}, ee) {
   "use no memo";
-  const { setApi: Y, search: Zt, hasSearch: te, setSearch: ee, setCounts: pt } = je(), f = r.useContext(Me), ne = r.useId(), w = r.useRef(null), q = r.useRef(null), [re, se] = r.useState(0), [oe, ie] = r.useState(0), [le, ae] = r.useState(!1), [W, ce] = r.useState(null), [de, me] = r.useState(null), [ue, xt] = r.useState({}), [L, fe] = r.useState(null), [ge] = r.useState(() => T?.initialState?.globalFilter ?? ""), E = r.useRef(L), ht = r.useRef({ columnDefs: G, validateRow: dt, readOnlyEdit: ct, onEditCommit: mt, onEditRequest: ut, onEditCancel: ft });
-  ht.current = { columnDefs: G, validateRow: dt, readOnlyEdit: ct, onEditCommit: mt, onEditRequest: ut, onEditCancel: ft };
-  const bt = r.useCallback((t) => {
-    E.current = t, fe(t);
-  }, []), a = le || lt === "print", P = a || lt === "autoHeight", pe = P ? "visible" : H?.overflow ?? "auto", xe = a ? "visible" : Gt ? "hidden" : H?.overflowX, he = Mt ?? T?.state?.globalFilter ?? (te ? Zt : ge), F = !!y && y.checkboxes !== !1 && !a, $ = !!M && !a, B = $ ? 44 : 0, Q = (F ? 44 : 0) + B, { table: i, definitionsById: D, sourcesById: b, data: be, rowIndices: X, resolveId: yt } = We({
-    rowData: Nt,
-    columnDefs: G,
-    defaultColDef: Tt,
-    getRowId: Lt,
-    paginationPageSize: Xt,
-    tableOptions: T,
-    externalFilter: Ot,
+  const { setApi: q, search: se, hasSearch: ne, setSearch: re, setCounts: xt } = Oe(), f = n.useContext(We), oe = n.useId(), w = n.useRef(null), B = n.useRef(null), [ie, le] = n.useState(0), [ae, ce] = n.useState(0), [de, me] = n.useState(!1), [V, ue] = n.useState(null), [fe, ge] = n.useState(null), [pe, ht] = n.useState({}), [T, xe] = n.useState(null), [he] = n.useState(() => H?.initialState?.globalFilter ?? ""), k = n.useRef(T), bt = n.useRef({ columnDefs: U, validateRow: mt, readOnlyEdit: dt, onEditCommit: ut, onEditRequest: ft, onEditCancel: gt });
+  bt.current = { columnDefs: U, validateRow: mt, readOnlyEdit: dt, onEditCommit: ut, onEditRequest: ft, onEditCancel: gt };
+  const yt = n.useCallback((t) => {
+    k.current = t, xe(t);
+  }, []), a = de || at === "print", E = a || at === "autoHeight", be = E ? "visible" : Y?.overflow ?? "auto", ye = a ? "visible" : qt ? "hidden" : Y?.overflowX, we = Wt ?? H?.state?.globalFilter ?? (ne ? se : he), O = !!G, wt = typeof G == "object" ? G : void 0, vt = !!wt, W = !!y && y.checkboxes !== !1 && !a, F = !!L && !a, Q = F ? 44 : 0, Z = (W ? 44 : 0) + Q, { table: i, definitionsById: P, sourcesById: b, data: ve, rowIndices: $, resolveId: It } = Xe({
+    rowData: Lt,
+    columnDefs: U,
+    defaultColDef: Mt,
+    getRowId: Vt,
+    paginationPageSize: Ut,
+    tableOptions: H,
+    externalFilter: $t,
     rowSelection: y,
     pagination: O,
-    renderSubComponent: M,
-    getRowCanExpand: jt,
-    onQuickFilterTextChange: Vt,
-    patches: ue,
+    serverPagination: wt,
+    renderSubComponent: L,
+    getRowCanExpand: Ot,
+    onQuickFilterTextChange: Ft,
+    patches: pe,
     alignment: f,
     isPrinting: a,
-    viewportWidth: re,
-    selectionWidth: Q,
-    searchText: he,
-    setSearch: ee
+    viewportWidth: ie,
+    selectionWidth: Z,
+    searchText: we,
+    setSearch: re
   }), c = [...i.getStartVisibleLeafColumns(), ...i.getCenterVisibleLeafColumns(), ...i.getEndVisibleLeafColumns()].filter(
-    (t) => t.id !== "__external" && (!a || !D.get(t.id)?.hideInPrint)
+    (t) => t.id !== "__external" && (!a || !P.get(t.id)?.hideInPrint)
   );
-  if (W) {
-    const t = c.findIndex((n) => n.id === W.sourceId), e = c.findIndex((n) => n.id === W.targetId);
+  if (V) {
+    const t = c.findIndex((s) => s.id === V.sourceId), e = c.findIndex((s) => s.id === V.targetId);
     t >= 0 && e >= 0 && c.splice(e, 0, c.splice(t, 1)[0]);
   }
-  const j = new Map(c.map((t) => [t.id, t.getSize()])), Z = Q + c.reduce((t, e) => t + j.get(e.id), 0), g = i.getTopRows(), p = i.getBottomRows(), wt = new Set([...g, ...p].map((t) => t.id)), u = (a ? i.getPrePaginatedRowModel().rows : i.getRowModel().rows).filter((t) => !wt.has(t.id)), ye = u.length + g.length + p.length + S.length + k.length > 0, tt = l && (!P || ye), { pageIndex: vt, pageSize: It } = i.state.pagination, et = r.useCallback(
+  const j = new Map(c.map((t) => [t.id, t.getSize()])), tt = Z + c.reduce((t, e) => t + j.get(e.id), 0), g = i.getTopRows(), p = i.getBottomRows(), Rt = new Set([...g, ...p].map((t) => t.id)), u = (a ? i.getPrePaginatedRowModel().rows : i.getRowModel().rows).filter((t) => !Rt.has(t.id)), Ie = u.length + g.length + p.length + S.length + C.length > 0, et = l && (!E || Ie), { pageIndex: St, pageSize: Ct } = i.state.pagination, st = n.useCallback(
     (t) => {
       t && (t.inert = l);
     },
     [l]
-  ), Rt = (t) => !!M && t.getCanExpand() && t.getIsExpanded(), we = [...g, ...u, ...p].some(Rt), ve = Je(we), _ = Kt && !P && !ve, Ie = (g.length + S.length) * V, Ct = (p.length + k.length) * V, J = I + Ie, { requestReveal: Re, reveal: Ce } = Ke(w, I, !P), K = Le({
+  ), kt = (t) => !!L && t.getCanExpand() && t.getIsExpanded(), Re = [...g, ...u, ...p].some(kt), Se = Ge(Re), D = Ht && !E && !Se, Ce = (g.length + S.length) * M, Et = (p.length + C.length) * M, X = I + Ce, { requestReveal: ke, reveal: Ee } = He(w, I, !E), J = Ve({
     count: u.length,
     getScrollElement: () => w.current,
-    estimateSize: () => V,
+    estimateSize: () => M,
     getItemKey: (t) => u[t].id,
-    overscan: Ut,
-    scrollMargin: J,
-    scrollPaddingStart: J,
-    scrollPaddingEnd: Ct,
-    enabled: _,
+    overscan: Yt,
+    scrollMargin: X,
+    scrollPaddingStart: X,
+    scrollPaddingEnd: Et,
+    enabled: D,
     useFlushSync: !1
-  }), R = r.useRef({
+  }), _ = n.useRef({
     table: i,
-    definitionsById: D,
+    definitionsById: P,
     centerRows: u,
-    virtualizer: K,
-    resolveId: yt,
-    rowIndices: X,
+    virtualizer: J,
+    resolveId: It,
+    rowIndices: $,
     sourcesById: b,
-    useVirtualRows: _,
+    useVirtualRows: D,
     loading: l,
-    pagination: O,
-    serverPagination: T?.manualPagination === !0
+    pagination: O
   });
-  R.current = {
+  _.current = {
     table: i,
-    definitionsById: D,
+    definitionsById: P,
     centerRows: u,
-    virtualizer: K,
-    resolveId: yt,
-    rowIndices: X,
+    virtualizer: J,
+    resolveId: It,
+    rowIndices: $,
     sourcesById: b,
-    useVirtualRows: _,
+    useVirtualRows: D,
     loading: l,
-    pagination: O,
-    serverPagination: T?.manualPagination === !0
+    pagination: O
   };
-  const { handlers: Se, pointerDropCount: ke } = Ue({
+  const { handlers: Pe, pointerDropCount: De } = Ye({
     loading: l,
-    runtime: R,
+    runtime: _,
     viewportRef: w,
-    contentRef: q,
-    setColumnDrag: ce,
+    contentRef: B,
+    setColumnDrag: ue,
     onAlignedPointerDrop: f?.notifyPointerDrop
-  }), o = He({ runtime: R, editRef: E, configRef: ht, updateEdit: bt, setPatches: xt, contentRef: q, viewportRef: w, setPrinting: ae });
-  r.useImperativeHandle(Qt, () => o, [o]), r.useEffect(() => (Y(o), () => Y((t) => t === o ? null : t)), [o, Y]);
-  const St = r.useRef(st);
-  St.current = st, r.useEffect(() => {
-    St.current?.(o);
+  }), o = Be({ runtime: _, editRef: k, configRef: bt, updateEdit: yt, setPatches: ht, contentRef: B, viewportRef: w, setPrinting: me });
+  n.useImperativeHandle(ee, () => o, [o]), n.useEffect(() => (q(o), () => q((t) => t === o ? null : t)), [o, q]);
+  const Pt = n.useRef(ot);
+  Pt.current = ot, n.useEffect(() => {
+    Pt.current?.(o);
   }, [o]);
-  const kt = r.useRef(ot);
-  kt.current = ot, r.useEffect(() => {
-    const t = R.current.table, e = t.getSelectedRowModel().rows.map((n) => n.original);
-    kt.current?.(e, t.getSelectedRowIds());
-  }, [i.state.rowSelection, be]), r.useEffect(() => {
-    const t = R.current.table, e = t.getSelectedRowIds().length, n = (t.state.rowPinning.top?.length ?? 0) + (t.state.rowPinning.bottom?.length ?? 0);
-    pt(
-      (s) => s.selectedCount === e && s.pinnedCount === n ? s : { selectedCount: e, pinnedCount: n }
+  const Dt = n.useRef(it);
+  Dt.current = it, n.useEffect(() => {
+    const t = _.current.table, e = t.getSelectedRowModel().rows.map((s) => s.original);
+    Dt.current?.(e, t.getSelectedRowIds());
+  }, [i.state.rowSelection, ve]), n.useEffect(() => {
+    const t = _.current.table, e = t.getSelectedRowIds().length, s = (t.state.rowPinning.top?.length ?? 0) + (t.state.rowPinning.bottom?.length ?? 0);
+    xt(
+      (r) => r.selectedCount === e && r.pinnedCount === s ? r : { selectedCount: e, pinnedCount: s }
     );
-  }, [i.state.rowSelection, i.state.rowPinning, pt]), r.useEffect(() => {
+  }, [i.state.rowSelection, i.state.rowPinning, xt]), n.useEffect(() => {
     const t = w.current;
     if (!t) return;
     const e = () => {
-      se(t.clientWidth), ie(t.clientHeight);
+      le(t.clientWidth), ce(t.clientHeight);
     };
     e();
-    const n = new ResizeObserver(e);
-    return n.observe(t), () => n.disconnect();
-  }, []), r.useEffect(() => {
+    const s = new ResizeObserver(e);
+    return s.observe(t), () => s.disconnect();
+  }, []), n.useEffect(() => {
     const t = w.current, e = f?.viewports.current;
     if (!(!t || !e))
       return e.add(t), () => {
         e.delete(t);
       };
-  }, [f?.viewports]), r.useLayoutEffect(() => {
-    const t = E.current;
-    t && (l || vt !== t.pageIndex || It !== t.pageSize || b.get(t.rowId) !== t.source) && o.stopEditing(!0);
-  }, [o, l, vt, It, b]), r.useEffect(() => {
-    xt((e) => {
-      const n = Object.entries(e).filter(([s, d]) => b.get(s) === d.source);
-      return n.length === Object.keys(e).length ? e : Object.fromEntries(n);
+  }, [f?.viewports]), n.useLayoutEffect(() => {
+    const t = k.current;
+    t && (l || St !== t.pageIndex || Ct !== t.pageSize || b.get(t.rowId) !== t.source) && o.stopEditing(!0);
+  }, [o, l, St, Ct, b]), n.useEffect(() => {
+    ht((e) => {
+      const s = Object.entries(e).filter(([r, d]) => b.get(r) === d.source);
+      return s.length === Object.keys(e).length ? e : Object.fromEntries(s);
     });
-    const t = R.current.table;
-    if (!R.current.serverPagination) {
-      const e = t.atoms.rowSelection.get(), n = Object.entries(e).filter(([x]) => b.has(x));
-      n.length !== Object.keys(e).length && t.setRowSelection(Object.fromEntries(n));
-      const s = t.atoms.rowPinning.get(), d = s.top?.filter((x) => b.has(x)), v = s.bottom?.filter((x) => b.has(x));
-      (d?.length !== s.top?.length || v?.length !== s.bottom?.length) && t.setRowPinning({ top: d, bottom: v });
+    const t = _.current.table;
+    if (!vt) {
+      const e = t.atoms.rowSelection.get(), s = Object.entries(e).filter(([x]) => b.has(x));
+      s.length !== Object.keys(e).length && t.setRowSelection(Object.fromEntries(s));
+      const r = t.atoms.rowPinning.get(), d = r.top?.filter((x) => b.has(x)), v = r.bottom?.filter((x) => b.has(x));
+      (d?.length !== r.top?.length || v?.length !== r.bottom?.length) && t.setRowPinning({ top: d, bottom: v });
     }
-  }, [b, o]);
-  const U = [...g, ...u, ...p], nt = [
+  }, [b, o, vt]);
+  const K = [...g, ...u, ...p], nt = [
     ...S.map((t, e) => `__summary_top_${e}`),
     ...g.map((t) => t.id),
     ...u.map((t) => t.id),
     ...p.map((t) => t.id),
-    ...k.map((t, e) => `__summary_bottom_${e}`)
-  ], Ee = new Set(U.filter(Rt).map((t) => t.id));
+    ...C.map((t, e) => `__summary_bottom_${e}`)
+  ], _e = new Set(K.filter(kt).map((t) => t.id));
   let rt = 0;
-  const Pe = new Map(
+  const ze = new Map(
     nt.map((t) => {
       const e = rt;
-      return rt += Ee.has(t) ? 2 : 1, [t, e];
+      return rt += _e.has(t) ? 2 : 1, [t, e];
     })
-  ), Et = _ ? K.getVirtualItems() : [], De = _ ? [
+  ), _t = D ? J.getVirtualItems() : [], Ae = D ? [
     ...nt.slice(0, S.length + g.length),
-    ...Et.map((t) => u[t.index].id),
+    ..._t.map((t) => u[t.index].id),
     ...p.map((t) => t.id),
-    ...k.map((t, e) => `__summary_bottom_${e}`)
-  ] : nt, _e = Oe(
-    de,
-    De,
+    ...C.map((t, e) => `__summary_bottom_${e}`)
+  ] : nt, Ne = $e(
+    fe,
+    Ae,
     c.map((t) => t.id)
   );
-  Ge(
+  qe(
     w,
     JSON.stringify(u.map((t) => t.id)),
     JSON.stringify(c.map((t) => t.id)),
     a,
-    ke + (f?.pointerDropCount ?? 0),
-    W !== null
+    De + (f?.pointerDropCount ?? 0),
+    V !== null
   );
-  const Pt = (t, e = !1) => {
-    const n = a ? !1 : t.getIsPinned(), s = c.filter((h) => h.getIsPinned() === n), d = s.findIndex((h) => h.id === t.id), v = s.slice(0, d).reduce((h, A) => h + j.get(A.id), Q), x = s.slice(d + 1).reduce((h, A) => h + j.get(A.id), 0);
+  const zt = (t, e = !1) => {
+    const s = a ? !1 : t.getIsPinned(), r = c.filter((h) => h.getIsPinned() === s), d = r.findIndex((h) => h.id === t.id), v = r.slice(0, d).reduce((h, A) => h + j.get(A.id), Z), x = r.slice(d + 1).reduce((h, A) => h + j.get(A.id), 0);
     return {
       width: j.get(t.id),
       flexShrink: 0,
-      position: n ? "sticky" : "relative",
-      insetInlineStart: n === "start" ? v : void 0,
-      insetInlineEnd: n === "end" ? x : void 0,
-      borderInlineEnd: n === "start" && d === s.length - 1 ? "1px solid oklch(var(--mtx-gray-300))" : void 0,
-      borderInlineStart: n === "end" && d === 0 ? "1px solid oklch(var(--mtx-gray-300))" : void 0,
-      zIndex: n ? 2 : void 0,
-      background: n ? e ? "oklch(var(--mtx-primary-50))" : "inherit" : void 0
+      position: s ? "sticky" : "relative",
+      insetInlineStart: s === "start" ? v : void 0,
+      insetInlineEnd: s === "end" ? x : void 0,
+      borderInlineEnd: s === "start" && d === r.length - 1 ? "1px solid oklch(var(--mtx-gray-300))" : void 0,
+      borderInlineStart: s === "end" && d === 0 ? "1px solid oklch(var(--mtx-gray-300))" : void 0,
+      zIndex: s ? 2 : void 0,
+      background: s ? e ? "oklch(var(--mtx-primary-50))" : "inherit" : void 0
     };
-  }, ze = (t, e, n) => {
+  }, Te = (t, e, s) => {
     if (t.defaultPrevented) return;
-    if (t.key === "Escape" && E.current) {
+    if (t.key === "Escape" && k.current) {
       t.preventDefault(), o.stopEditing(!0);
       return;
     }
-    if (t.key === "Enter" && E.current) {
+    if (t.key === "Enter" && k.current) {
       if (t.target.closest("button,select,textarea,[contenteditable=true],[role=combobox],[role=listbox]")) return;
       t.preventDefault(), o.stopEditing();
       return;
     }
     if (t.target.closest("input,select,textarea,button,[contenteditable=true]")) return;
     if (t.key === "Enter" || t.key === "F2") {
-      t.preventDefault(), at === "fullRow" ? o.startEditingRow(e.id) : o.startEditingCell({ rowId: e.id, columnId: n.id });
+      t.preventDefault(), ct === "fullRow" ? o.startEditingRow(e.id) : o.startEditingCell({ rowId: e.id, columnId: s.id });
       return;
     }
-    const d = U.findIndex((C) => C.id === e.id), v = c.findIndex((C) => C.id === n.id), x = t.key === "ArrowDown" ? d + 1 : t.key === "ArrowUp" ? d - 1 : d, h = getComputedStyle(t.currentTarget).direction === "rtl" ? -1 : 1, A = t.key === "ArrowRight" ? v + h : t.key === "ArrowLeft" ? v - h : v;
-    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(t.key) && U[x] && c[A]) {
+    const d = K.findIndex((R) => R.id === e.id), v = c.findIndex((R) => R.id === s.id), x = t.key === "ArrowDown" ? d + 1 : t.key === "ArrowUp" ? d - 1 : d, h = getComputedStyle(t.currentTarget).direction === "rtl" ? -1 : 1, A = t.key === "ArrowRight" ? v + h : t.key === "ArrowLeft" ? v - h : v;
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(t.key) && K[x] && c[A]) {
       t.preventDefault();
-      const C = U[x];
-      wt.has(C.id) || o.scrollToRow(C.id), o.focusCell(C.id, c[A].id);
+      const R = K[x];
+      Rt.has(R.id) || o.scrollToRow(R.id), o.focusCell(R.id, c[A].id);
     }
-  }, z = (t, e, n, s, d) => /* @__PURE__ */ m(
-    Xe,
+  }, z = (t, e, s, r, d) => /* @__PURE__ */ m(
+    Ue,
     {
       data: t,
       rowId: e,
-      index: n,
-      row: s,
+      index: s,
+      row: r,
       pinned: d,
-      edit: L,
-      editRef: E,
-      updateEdit: bt,
+      edit: T,
+      editRef: k,
+      updateEdit: yt,
       api: o,
       table: i,
-      detailId: ne,
-      displayedIndices: Pe,
+      detailId: oe,
+      displayedIndices: ze,
       rowSelection: y,
-      rowHeight: V,
-      totalWidth: Z,
-      getRowClass: Ft,
-      rowClassRules: $t,
-      onRowClick: Yt,
-      showExpanders: $,
-      expanderWidth: B,
-      showCheckboxes: F,
+      rowHeight: M,
+      totalWidth: tt,
+      getRowClass: Jt,
+      rowClassRules: Kt,
+      onRowClick: Qt,
+      showExpanders: F,
+      expanderWidth: Q,
+      showCheckboxes: W,
       visibleColumns: c,
-      definitionsById: D,
-      activeCell: _e,
-      setFocusedCell: me,
-      columnStyle: Pt,
-      handleCellKeyDown: ze,
-      suppressClickEdit: Ht,
-      editType: at,
-      renderSubComponent: M,
-      requestReveal: Re,
-      reveal: Ce
+      definitionsById: P,
+      activeCell: Ne,
+      setFocusedCell: ge,
+      columnStyle: zt,
+      handleCellKeyDown: Te,
+      suppressClickEdit: Bt,
+      editType: ct,
+      renderSubComponent: L,
+      requestReveal: ke,
+      reveal: Ee
     },
     e
-  ), Dt = (y?.selectAll === "all" ? i.getCoreRowModel() : y?.selectAll === "currentPage" ? i.getRowModel() : i.getFilteredRowModel()).rows.filter((t) => t.getCanSelect()), Ae = Dt.filter((t) => t.getIsSelected()).length;
-  return /* @__PURE__ */ N(Ne, { sensors: l ? [] : Ve, ...Se, children: [
-    /* @__PURE__ */ m(Te, { dropAnimation: null, style: { position: "fixed", pointerEvents: "none" }, children: (t) => {
-      const e = D.get(t.data.columnId);
+  ), At = (y?.selectAll === "all" ? i.getCoreRowModel() : y?.selectAll === "currentPage" ? i.getRowModel() : i.getFilteredRowModel()).rows.filter((t) => t.getCanSelect()), je = At.filter((t) => t.getIsSelected()).length;
+  return /* @__PURE__ */ N(Le, { sensors: l ? [] : Fe, ...Pe, children: [
+    /* @__PURE__ */ m(Me, { dropAnimation: null, style: { position: "fixed", pointerEvents: "none" }, children: (t) => {
+      const e = P.get(t.data.columnId);
       return /* @__PURE__ */ m("div", { className: "mtx-rounded-sm mtx-border mtx-border-gray-200 mtx-bg-primary-50 mtx-px-3 mtx-py-2 mtx-text-xs mtx-font-bold mtx-shadow-md", children: e?.headerName ?? t.data.columnId });
     } }),
     /* @__PURE__ */ N(
       "div",
       {
-        ref: q,
+        ref: B,
         "data-data-table-content": "",
         "data-print-layout": a || void 0,
-        className: _t("mtx-relative mtx-flex mtx-min-h-0 mtx-flex-1 mtx-flex-col mtx-rounded-b-lg", qt),
-        style: Bt,
-        ...gt,
+        className: Nt("mtx-relative mtx-flex mtx-min-h-0 mtx-flex-1 mtx-flex-col mtx-rounded-b-lg", Zt),
+        style: te,
+        ...pt,
         children: [
-          L && /* @__PURE__ */ N("div", { "data-print-hidden": "", className: "mtx-flex mtx-shrink-0 mtx-items-center mtx-gap-2 mtx-border-b mtx-border-gray-200 mtx-p-2", children: [
-            /* @__PURE__ */ m(zt, { type: "button", size: "sm", onClick: () => o.stopEditing(), children: "Save" }),
-            /* @__PURE__ */ m(zt, { type: "button", size: "sm", variant: "text", onClick: () => o.stopEditing(!0), children: "Cancel" }),
-            L.errors.length > 0 && /* @__PURE__ */ m("span", { role: "alert", className: "mtx-text-danger", children: L.errors.join(". ") })
+          T && /* @__PURE__ */ N("div", { "data-print-hidden": "", className: "mtx-flex mtx-shrink-0 mtx-items-center mtx-gap-2 mtx-border-b mtx-border-gray-200 mtx-p-2", children: [
+            /* @__PURE__ */ m(Tt, { type: "button", size: "sm", onClick: () => o.stopEditing(), children: "Save" }),
+            /* @__PURE__ */ m(Tt, { type: "button", size: "sm", variant: "text", onClick: () => o.stopEditing(!0), children: "Cancel" }),
+            T.errors.length > 0 && /* @__PURE__ */ m("span", { role: "alert", className: "mtx-text-danger", children: T.errors.join(". ") })
           ] }),
           /* @__PURE__ */ m(
             "div",
             {
               role: "grid",
-              "aria-label": gt["aria-label"] ?? "Data table",
+              "aria-label": pt["aria-label"] ?? "Data table",
               "aria-busy": l,
               "aria-rowcount": rt + 1,
-              "aria-colcount": c.length + (F ? 1 : 0) + ($ ? 1 : 0),
+              "aria-colcount": c.length + (W ? 1 : 0) + (F ? 1 : 0),
               "aria-multiselectable": y?.mode === "multiRow" || void 0,
               className: "mtx-relative mtx-isolate mtx-flex mtx-min-h-0 mtx-flex-1 mtx-flex-col",
               children: /* @__PURE__ */ N(
@@ -328,47 +327,47 @@ function qe({
                   "data-data-table-viewport": "",
                   className: "mtx-relative mtx-min-h-0 mtx-flex-1 mtx-rounded-b-lg",
                   style: {
-                    scrollPaddingTop: a ? void 0 : J,
-                    scrollPaddingBottom: a ? void 0 : Ct,
-                    ...H,
-                    overflow: pe,
-                    overflowX: xe
+                    scrollPaddingTop: a ? void 0 : X,
+                    scrollPaddingBottom: a ? void 0 : Et,
+                    ...Y,
+                    overflow: be,
+                    overflowX: ye
                   },
                   onScroll: (t) => {
-                    const e = t.currentTarget, n = f?.synchronizedScrolls.current.get(e) === e.scrollLeft;
-                    if (f?.synchronizedScrolls.current.delete(e), f && !a && !n)
-                      for (const s of f.viewports.current)
-                        s !== e && s.scrollLeft !== e.scrollLeft && (s.scrollLeft = e.scrollLeft, f.synchronizedScrolls.current.set(s, s.scrollLeft));
+                    const e = t.currentTarget, s = f?.synchronizedScrolls.current.get(e) === e.scrollLeft;
+                    if (f?.synchronizedScrolls.current.delete(e), f && !a && !s)
+                      for (const r of f.viewports.current)
+                        r !== e && r.scrollLeft !== e.scrollLeft && (r.scrollLeft = e.scrollLeft, f.synchronizedScrolls.current.set(r, r.scrollLeft));
                   },
                   children: [
                     /* @__PURE__ */ m(
-                      Fe,
+                      Je,
                       {
                         table: i,
                         api: o,
                         headerHeight: I,
-                        totalWidth: Z,
+                        totalWidth: tt,
                         isPrinting: a,
                         loading: l,
-                        showExpanders: $,
-                        expanderWidth: B,
-                        showCheckboxes: F,
+                        showExpanders: F,
+                        expanderWidth: Q,
+                        showCheckboxes: W,
                         rowSelection: y,
-                        selectionRows: Dt,
-                        selectedInScope: Ae,
+                        selectionRows: At,
+                        selectedInScope: je,
                         visibleColumns: c,
-                        definitionsById: D,
-                        columnStyle: Pt,
+                        definitionsById: P,
+                        columnStyle: zt,
                         widths: j
                       }
                     ),
-                    l && tt && !P && /* @__PURE__ */ m("div", { className: "mtx-sticky mtx-start-0 mtx-z-30 mtx-h-0", style: { top: I }, children: /* @__PURE__ */ m(
+                    l && et && !E && /* @__PURE__ */ m("div", { className: "mtx-sticky mtx-start-0 mtx-z-30 mtx-h-0", style: { top: I }, children: /* @__PURE__ */ m(
                       "div",
                       {
                         role: "status",
                         className: "mtx-absolute mtx-inset-x-0 mtx-flex mtx-items-center mtx-justify-center mtx-bg-gray-300/25 mtx-p-6 mtx-text-text-300",
-                        style: { height: Math.max(0, oe - I) },
-                        children: it
+                        style: { height: Math.max(0, ae - I) },
+                        children: lt
                       }
                     ) }),
                     (g.length > 0 || S.length > 0) && /* @__PURE__ */ N(
@@ -376,7 +375,7 @@ function qe({
                       {
                         role: "rowgroup",
                         "data-pinned-row-group": "top",
-                        ref: et,
+                        ref: st,
                         className: "mtx-sticky mtx-z-20",
                         style: { top: a ? void 0 : I, position: a ? "relative" : "sticky" },
                         children: [
@@ -385,43 +384,43 @@ function qe({
                         ]
                       }
                     ),
-                    /* @__PURE__ */ m("div", { role: "rowgroup", ref: et, children: _ ? /* @__PURE__ */ m("div", { style: { height: K.getTotalSize(), position: "relative", width: Z, minWidth: "100%" }, children: Et.map((t) => {
+                    /* @__PURE__ */ m("div", { role: "rowgroup", ref: st, children: D ? /* @__PURE__ */ m("div", { style: { height: J.getTotalSize(), position: "relative", width: tt, minWidth: "100%" }, children: _t.map((t) => {
                       const e = u[t.index];
                       return /* @__PURE__ */ m(
                         "div",
                         {
-                          style: { position: "absolute", top: 0, width: "100%", transform: `translateY(${t.start - J}px)` },
-                          children: z(e.original, e.id, X.get(e.original) ?? e.index, e)
+                          style: { position: "absolute", top: 0, width: "100%", transform: `translateY(${t.start - X}px)` },
+                          children: z(e.original, e.id, $.get(e.original) ?? e.index, e)
                         },
                         e.id
                       );
-                    }) }) : u.map((t) => z(t.original, t.id, X.get(t.original) ?? t.index, t)) }),
-                    (p.length > 0 || k.length > 0) && /* @__PURE__ */ N(
+                    }) }) : u.map((t) => z(t.original, t.id, $.get(t.original) ?? t.index, t)) }),
+                    (p.length > 0 || C.length > 0) && /* @__PURE__ */ N(
                       "div",
                       {
-                        ref: et,
+                        ref: st,
                         role: "rowgroup",
                         "data-pinned-row-group": "bottom",
                         className: "mtx-sticky mtx-bottom-0 mtx-z-20",
                         style: { position: a ? "relative" : "sticky" },
                         children: [
                           p.map((t) => z(t.original, t.id, t.index, t, "bottom")),
-                          k.map((t, e) => z(t, `__summary_bottom_${e}`, e, void 0, "bottom"))
+                          C.map((t, e) => z(t, `__summary_bottom_${e}`, e, void 0, "bottom"))
                         ]
                       }
                     ),
-                    (l && P || !l && !u.length && !g.length && !p.length) && /* @__PURE__ */ m(
+                    (l && E || !l && !u.length && !g.length && !p.length) && /* @__PURE__ */ m(
                       "div",
                       {
                         role: "status",
-                        style: tt ? { top: I } : void 0,
-                        className: _t(
+                        style: et ? { top: I } : void 0,
+                        className: Nt(
                           "mtx-flex mtx-items-center mtx-justify-center mtx-p-6 mtx-text-text-300",
                           l && "mtx-bg-gray-300/25",
                           !l && "mtx-sticky mtx-start-0",
-                          tt && "mtx-absolute mtx-inset-x-0 mtx-bottom-0 mtx-z-30"
+                          et && "mtx-absolute mtx-inset-x-0 mtx-bottom-0 mtx-z-30"
                         ),
-                        children: l ? it : Wt
+                        children: l ? lt : Xt
                       }
                     )
                   ]
@@ -429,15 +428,15 @@ function qe({
               )
             }
           ),
-          O && !a && /* @__PURE__ */ m($e, { table: i, paginationPageSizeSelector: Jt, disabled: l })
+          O && !a && /* @__PURE__ */ m(Ke, { table: i, paginationPageSizeSelector: Gt, disabled: l })
         ]
       }
     )
   ] });
 }
-const Be = r.forwardRef(qe);
-Be.displayName = "DataTableContent";
+const ts = n.forwardRef(Ze);
+ts.displayName = "DataTableContent";
 export {
-  Be as DataTableContent
+  ts as DataTableContent
 };
 //# sourceMappingURL=datatablecontent.es.js.map

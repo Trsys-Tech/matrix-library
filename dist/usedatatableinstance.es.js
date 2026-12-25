@@ -1,86 +1,87 @@
-import * as l from "react";
-import { useTable as K, functionalUpdate as r } from "@tanstack/react-table";
-import { dataTableFeatures as W } from "./datatablefeatures.es.js";
-import { getColumnId as o, getFlexSizes as X, matchesFilter as Y, filterType as Z, getCellValue as $ } from "./datatablemodel.es.js";
-const E = [];
-function ne({
-  rowData: g,
-  columnDefs: z,
-  defaultColDef: V,
-  getRowId: x,
-  paginationPageSize: M,
+import * as a from "react";
+import { useTable as W, functionalUpdate as u, makeStateUpdater as X } from "@tanstack/react-table";
+import { dataTableFeatures as Y } from "./datatablefeatures.es.js";
+import { getColumnId as r, getFlexSizes as Z, matchesFilter as $, filterType as O, getCellValue as ee } from "./datatablemodel.es.js";
+const L = [];
+function ae({
+  rowData: C,
+  columnDefs: V,
+  defaultColDef: x,
+  getRowId: M,
+  paginationPageSize: p,
   tableOptions: t,
-  externalFilter: C,
-  rowSelection: S,
-  pagination: L,
-  renderSubComponent: k,
-  getRowCanExpand: q,
-  onQuickFilterTextChange: B,
-  patches: R,
+  externalFilter: S,
+  rowSelection: b,
+  pagination: P,
+  serverPagination: m,
+  renderSubComponent: q,
+  getRowCanExpand: B,
+  onQuickFilterTextChange: H,
+  patches: w,
   alignment: s,
-  isPrinting: _,
-  viewportWidth: v,
-  selectionWidth: w,
-  searchText: p,
-  setSearch: H
+  isPrinting: R,
+  viewportWidth: _,
+  selectionWidth: G,
+  searchText: I,
+  setSearch: N
 }) {
-  const [N, j] = l.useState(t?.initialState?.columnSizing ?? {}), [G, D] = l.useState({}), [I, Q] = l.useState(t?.initialState?.columnFilters ?? []), m = l.useCallback(
-    (e, i) => String(x?.(e, i) ?? e?.id ?? i),
-    [x]
-  ), a = l.useMemo(() => {
-    const e = z.map((n) => ({ ...V, ...n })), i = e.map(o);
+  const [U, j] = a.useState(t?.initialState?.columnSizing ?? {}), [T, D] = a.useState({}), [E, Q] = a.useState(t?.initialState?.columnFilters ?? []), g = a.useCallback(
+    (e, i) => String(M?.(e, i) ?? e?.id ?? i),
+    [M]
+  ), l = a.useMemo(() => {
+    const e = V.map((n) => ({ ...x, ...n })), i = e.map(r);
     if (new Set(i).size !== i.length) throw new Error("DataTable column ids must be unique.");
     return e;
-  }, [z, V]), b = l.useMemo(() => new Map(a.map((e) => [o(e), e])), [a]), U = l.useMemo(() => {
-    const e = (g ?? E).map((i, n) => [m(i, n), i]);
+  }, [V, x]), h = a.useMemo(() => new Map(l.map((e) => [r(e), e])), [l]), A = a.useMemo(() => {
+    const e = (C ?? L).map((i, n) => [g(i, n), i]);
     if (new Set(e.map(([i]) => i)).size !== e.length) throw new Error("DataTable row ids must be unique.");
     return new Map(e);
-  }, [g, m]), f = l.useMemo(
-    () => (g ?? E).map((e, i) => {
-      const n = R[m(e, i)];
+  }, [C, g]), f = a.useMemo(
+    () => (C ?? L).map((e, i) => {
+      const n = w[g(e, i)];
       return n?.source === e ? n.data : e;
     }),
-    [g, R, m]
-  ), d = l.useMemo(() => new Map(f.map((e, i) => [e, i])), [f]), h = l.useMemo(
+    [C, w, g]
+  ), d = a.useMemo(() => new Map(f.map((e, i) => [e, i])), [f]), F = a.useMemo(
     () => ({
-      columnVisibility: Object.fromEntries(a.filter((e) => e.hide).map((e) => [o(e), !1])),
+      columnVisibility: Object.fromEntries(l.filter((e) => e.hide).map((e) => [r(e), !1])),
       columnPinning: {
-        start: a.filter((e) => e.pinned === "left" || e.pinned === "start").map(o),
-        end: a.filter((e) => e.pinned === "right" || e.pinned === "end").map(o)
+        start: l.filter((e) => e.pinned === "left" || e.pinned === "start").map(r),
+        end: l.filter((e) => e.pinned === "right" || e.pinned === "end").map(r)
       },
-      pagination: { pageIndex: 0, pageSize: M },
+      pagination: { pageIndex: 0, pageSize: p },
       ...t?.initialState
     }),
-    [a, M, t?.initialState]
-  ), A = l.useMemo(
+    [l, p, t?.initialState]
+  ), J = a.useMemo(
     () => [
-      ...(t?.state?.columnFilters ?? I).filter((e) => e.id !== "__external"),
-      ...C ? [{ id: "__external", value: C }] : []
+      ...(t?.state?.columnFilters ?? E).filter((e) => e.id !== "__external"),
+      ...S ? [{ id: "__external", value: S }] : []
     ],
-    [t?.state?.columnFilters, I, C]
-  ), F = l.useMemo(
+    [t?.state?.columnFilters, E, S]
+  ), y = a.useMemo(
     () => ({
-      ...h.columnVisibility,
-      ...G,
+      ...F.columnVisibility,
+      ...T,
       ...s?.state.columnVisibility,
       ...t?.state?.columnVisibility,
       __external: !1
     }),
-    [h.columnVisibility, G, s?.state.columnVisibility, t?.state?.columnVisibility]
-  ), y = t?.state?.columnSizing ?? s?.state.columnSizing ?? N, P = l.useMemo(
-    () => X(
-      a.filter((e) => F[o(e)] !== !1 && (!_ || !e.hideInPrint)),
-      Math.max(0, v - w),
-      y
+    [F.columnVisibility, T, s?.state.columnVisibility, t?.state?.columnVisibility]
+  ), z = t?.state?.columnSizing ?? s?.state.columnSizing ?? U, k = a.useMemo(
+    () => Z(
+      l.filter((e) => y[r(e)] !== !1 && (!R || !e.hideInPrint)),
+      Math.max(0, _ - G),
+      z
     ),
-    [a, F, _, v, w, y]
-  ), J = l.useMemo(
+    [l, y, R, _, G, z]
+  ), K = a.useMemo(
     () => [
-      ...a.map((e) => ({
-        id: o(e),
-        header: typeof e.headerName == "string" ? e.headerName : o(e),
-        accessorFn: (i, n) => $(i, e, d.get(i) ?? n),
-        size: P[o(e)] ?? e.width ?? 150,
+      ...l.map((e) => ({
+        id: r(e),
+        header: typeof e.headerName == "string" ? e.headerName : r(e),
+        accessorFn: (i, n) => ee(i, e, d.get(i) ?? n),
+        size: k[r(e)] ?? e.width ?? 150,
         minSize: e.minWidth ?? 40,
         maxSize: e.maxWidth,
         enableSorting: e.sortable !== !1 && (!!e.field || !!e.valueGetter),
@@ -90,7 +91,7 @@ function ne({
         enableHiding: !1,
         enablePinning: !1,
         sortFn: e.cellDataType === "number" ? "basic" : e.cellDataType === "date" ? "datetime" : "alphanumeric",
-        filterFn: (i, n, c) => Y(i.getValue(n), c, Z(e)),
+        filterFn: (i, n, c) => $(i.getValue(n), c, O(e)),
         ...e.tableOptions
       })),
       {
@@ -103,76 +104,82 @@ function ne({
         filterFn: (e, i, n) => n(e.original)
       }
     ],
-    [a, d, P]
-  ), u = K({
+    [l, d, k]
+  ), o = W({
     columnResizeMode: "onChange",
     sortDescFirst: !1,
     keepPinnedRows: !0,
-    enableRowSelection: (e) => !!S && (S.isRowSelectable?.(e.original) ?? !0),
-    enableMultiRowSelection: S?.mode === "multiRow",
+    enableRowSelection: (e) => !!b && (b.isRowSelectable?.(e.original) ?? !0),
+    enableMultiRowSelection: b?.mode === "multiRow",
     enableSubRowSelection: !1,
-    manualPagination: !L,
     getColumnCanGlobalFilter: (e) => {
-      const i = b.get(e.id);
+      const i = h.get(e.id);
       return !!i && (!!i.field || !!i.valueGetter);
     },
     globalFilterFn: (e, i, n) => {
-      const c = b.get(i), T = e.getValue(i);
-      return String(c?.getQuickFilterText?.({ data: e.original, value: T }) ?? T ?? "").toLocaleLowerCase().includes(String(n).toLocaleLowerCase());
+      const c = h.get(i), v = e.getValue(i);
+      return String(c?.getQuickFilterText?.({ data: e.original, value: v }) ?? v ?? "").toLocaleLowerCase().includes(String(n).toLocaleLowerCase());
     },
     ...t,
-    getRowCanExpand: (e) => !!k && t?.enableExpanding !== !1 && (q?.(e) ?? t?.getRowCanExpand?.(e) ?? !0),
-    features: W,
-    columns: J,
+    manualPagination: !!m || !P,
+    rowCount: m?.rowCount,
+    pageCount: m?.pageCount,
+    onPaginationChange: (e) => {
+      m ? m.onChange(u(e, o.atoms.pagination.get())) : (t?.onPaginationChange ?? X("pagination", o))(e);
+    },
+    getRowCanExpand: (e) => !!q && t?.enableExpanding !== !1 && (B?.(e) ?? t?.getRowCanExpand?.(e) ?? !0),
+    features: Y,
+    columns: K,
     data: f,
-    getRowId: (e, i) => m(e, d.get(e) ?? i),
-    initialState: h,
+    getRowId: (e, i) => g(e, d.get(e) ?? i),
+    initialState: F,
     state: {
       ...s?.state,
       ...t?.state,
-      columnSizing: y,
-      columnVisibility: F,
-      columnFilters: A,
-      globalFilter: p
+      ...m && { pagination: m.state },
+      columnSizing: z,
+      columnVisibility: y,
+      columnFilters: J,
+      globalFilter: I
     },
     onColumnSizingChange: (e) => {
-      const i = r(e, u.atoms.columnSizing.get());
+      const i = u(e, o.atoms.columnSizing.get());
       j(i), t?.onColumnSizingChange?.(e);
     },
     onColumnVisibilityChange: (e) => {
-      const i = r(e, u.atoms.columnVisibility.get());
+      const i = u(e, o.atoms.columnVisibility.get());
       D(i), t?.onColumnVisibilityChange?.(e);
     },
     onColumnFiltersChange: (e) => {
-      const i = (n) => r(e, n).filter((c) => c.id !== "__external");
+      const i = (n) => u(e, n).filter((c) => c.id !== "__external");
       t?.state?.columnFilters === void 0 && Q(i), t?.onColumnFiltersChange?.(i);
     },
     onGlobalFilterChange: (e) => {
-      const i = r(e, p);
-      H(i), B?.(i), t?.onGlobalFilterChange?.(e);
+      const i = u(e, I);
+      N(i), H?.(i), t?.onGlobalFilterChange?.(e);
     },
     ...s ? {
       onColumnSizingChange: (e) => {
-        const i = r(e, u.atoms.columnSizing.get());
+        const i = u(e, o.atoms.columnSizing.get());
         s.setState((n) => ({ ...n, columnSizing: i })), t?.onColumnSizingChange?.(e);
       },
       onColumnOrderChange: (e) => {
-        const i = r(e, u.atoms.columnOrder.get());
+        const i = u(e, o.atoms.columnOrder.get());
         s.setState((n) => ({ ...n, columnOrder: i })), t?.onColumnOrderChange?.(e);
       },
       onColumnPinningChange: (e) => {
-        const i = r(e, u.atoms.columnPinning.get());
+        const i = u(e, o.atoms.columnPinning.get());
         s.setState((n) => ({ ...n, columnPinning: i })), t?.onColumnPinningChange?.(e);
       },
       onColumnVisibilityChange: (e) => {
-        const i = r(e, u.atoms.columnVisibility.get());
+        const i = u(e, o.atoms.columnVisibility.get());
         s.setState((n) => ({ ...n, columnVisibility: i })), t?.onColumnVisibilityChange?.(e);
       }
     } : {}
   });
-  return { table: u, definitionsById: b, sourcesById: U, data: f, rowIndices: d, resolveId: m };
+  return { table: o, definitionsById: h, sourcesById: A, data: f, rowIndices: d, resolveId: g };
 }
 export {
-  ne as useDataTableInstance
+  ae as useDataTableInstance
 };
 //# sourceMappingURL=usedatatableinstance.es.js.map

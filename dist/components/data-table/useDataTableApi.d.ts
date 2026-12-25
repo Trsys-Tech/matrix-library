@@ -13,7 +13,6 @@ export type DataTableRuntime<T extends object> = {
     useVirtualRows: boolean;
     loading: boolean;
     pagination: boolean;
-    serverPagination: boolean;
 };
 type EditConfig<T extends object> = Pick<DataTableContentProps<T>, "columnDefs" | "validateRow" | "readOnlyEdit" | "onEditCommit" | "onEditRequest" | "onEditCancel">;
 type DataTableApiOptions<T extends object> = {

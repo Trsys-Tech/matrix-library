@@ -42,7 +42,7 @@ const X = (P) => {
       render: ({ field: l }) => /* @__PURE__ */ t(O, { ...T, children: [
         /* @__PURE__ */ t(U, { ...e?.formLabelProps ?? {}, children: [
           n,
-          b && /* @__PURE__ */ r("span", { className: "mtx-text-danger mtx-text-sm mtx-leading-4", children: "*" })
+          b && /* @__PURE__ */ r("span", { className: "mtx-text-danger mtx-text-sm mtx-leading-3", children: "*" })
         ] }),
         /* @__PURE__ */ t(
           w,

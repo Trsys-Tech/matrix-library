@@ -26,7 +26,10 @@ declare const SelectScrollUpButton: React.ForwardRefExoticComponent<Omit<SelectP
 type SelectScrollUpButtonProps = React.ComponentProps<typeof SelectScrollUpButton>;
 declare const SelectScrollDownButton: React.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectScrollDownButtonProps & React.RefAttributes<HTMLDivElement>, "ref"> & React.RefAttributes<HTMLDivElement>>;
 type SelectScrollDownButtonProps = React.ComponentProps<typeof SelectScrollDownButton>;
-declare const SelectContent: React.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectContentProps & React.RefAttributes<HTMLDivElement>, "ref"> & React.RefAttributes<HTMLDivElement>>;
+declare const SelectContent: React.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectContentProps & React.RefAttributes<HTMLDivElement>, "ref"> & {
+    /** The element that hosts the dropdown portal. Defaults to document.body. */
+    portalContainer?: SelectPrimitive.SelectPortalProps["container"];
+} & React.RefAttributes<HTMLDivElement>>;
 type SelectContentProps = React.ComponentProps<typeof SelectContent>;
 declare const SelectLabel: React.ForwardRefExoticComponent<Omit<SelectPrimitive.SelectLabelProps & React.RefAttributes<HTMLDivElement>, "ref"> & React.RefAttributes<HTMLDivElement>>;
 type SelectLabelProps = React.ComponentProps<typeof SelectLabel>;

@@ -30,7 +30,7 @@ const V = (a) => {
       render: ({ field: t }) => /* @__PURE__ */ m(b, { ...f, children: [
         /* @__PURE__ */ m(C, { ...e?.formLabelProps ?? {}, children: [
           g,
-          u && /* @__PURE__ */ r("span", { className: "mtx-text-danger mtx-text-sm mtx-leading-4", children: "*" })
+          u && /* @__PURE__ */ r("span", { className: "mtx-text-danger mtx-text-sm mtx-leading-3", children: "*" })
         ] }),
         /* @__PURE__ */ r(I, { ...e?.formControlProps ?? {}, children: /* @__PURE__ */ r(
           F,

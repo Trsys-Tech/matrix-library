@@ -3,6 +3,20 @@ import { dataTableFeatures } from './dataTableFeatures';
 import type * as React from "react";
 export type DataTableFeatures = typeof dataTableFeatures;
 export type DataTableState = TableState<DataTableFeatures>;
+export type DataTableServerPagination = {
+    /** Current page and size. The page index is zero-based. */
+    state: DataTableState["pagination"];
+    /** Receives the requested page and size after a pagination control or API call. */
+    onChange: (pagination: DataTableState["pagination"]) => void;
+} & ({
+    /** Total number of matching rows across all pages. */
+    rowCount: number;
+    pageCount?: never;
+} | {
+    /** Total number of pages at the current page size. Use -1 when the page count is unknown. */
+    pageCount: number;
+    rowCount?: never;
+});
 export type DataTableInstance<T extends object> = ReactTable<DataTableFeatures, T>;
 export type DataTableRow<T extends object> = Row<DataTableFeatures, T>;
 export type DataTableFilterType = "text" | "number" | "date" | "select";
@@ -161,7 +175,8 @@ export type DataTableContentProps<T extends object> = Omit<React.HTMLAttributes<
     rowClassRules?: Record<string, (data: T) => boolean>;
     pinnedTopRowData?: readonly T[];
     pinnedBottomRowData?: readonly T[];
-    pagination?: boolean;
+    /** Use true for local pagination. For server pagination, supply a configuration and pass only the current page in rowData. */
+    pagination?: boolean | DataTableServerPagination;
     paginationPageSize?: number;
     paginationPageSizeSelector?: readonly number[];
     /** Set false for natural-height tables; print always renders without virtualization. */
@@ -183,8 +198,8 @@ export type DataTableContentProps<T extends object> = Omit<React.HTMLAttributes<
         event: React.MouseEvent;
         api: DataTableApi<T>;
     }) => void;
-    /** Native controlled state/callbacks and manual server processing. Features, columns and data are owned by DataTable. */
-    tableOptions?: Partial<Omit<TableOptions<DataTableFeatures, T>, "features" | "columns" | "data" | "getRowId">>;
+    /** Native controlled state/callbacks and manual sorting/filtering. Configure server pagination through pagination. */
+    tableOptions?: Partial<Omit<TableOptions<DataTableFeatures, T>, "features" | "columns" | "data" | "getRowId" | "manualPagination" | "rowCount" | "pageCount">>;
     /** Styles on the scroll viewport, rather than the outer content wrapper. */
     containerStyle?: React.CSSProperties;
 };

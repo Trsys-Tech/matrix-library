@@ -38,7 +38,7 @@ const R = (t) => {
       render: ({ field: a }) => /* @__PURE__ */ l(w, { ...j, children: [
         /* @__PURE__ */ l(E, { ...r?.formLabelProps ?? {}, children: [
           b,
-          I && /* @__PURE__ */ o("span", { className: "mtx-text-danger mtx-text-sm mtx-leading-4", children: "*" })
+          I && /* @__PURE__ */ o("span", { className: "mtx-text-danger mtx-text-sm mtx-leading-3", children: "*" })
         ] }),
         /* @__PURE__ */ o(L, { children: /* @__PURE__ */ o(
           O,

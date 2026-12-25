@@ -15,7 +15,7 @@ const M = (n) => {
       render: ({ field: { onChange: f, value: x, ...F } }) => /* @__PURE__ */ l(g, { ...c, children: [
         /* @__PURE__ */ l(j, { ...r?.formLabelProps ?? {}, children: [
           P,
-          t && /* @__PURE__ */ o("span", { className: "mtx-text-danger mtx-text-sm mtx-leading-4", children: "*" })
+          t && /* @__PURE__ */ o("span", { className: "mtx-text-danger mtx-text-sm mtx-leading-3", children: "*" })
         ] }),
         /* @__PURE__ */ o(q, { ...r?.formControlProps ?? {}, children: /* @__PURE__ */ o(
           h,
