@@ -1,5 +1,5 @@
 import * as React from "react";
-import { functionalUpdate, useTable, type ColumnDef } from "@tanstack/react-table";
+import { functionalUpdate, makeStateUpdater, useTable, type ColumnDef } from "@tanstack/react-table";
 import { DataTableAlignmentContext } from "./DataTableContext";
 import { dataTableFeatures } from "./dataTableFeatures";
 import { filterType, getCellValue, getColumnId, getFlexSizes, matchesFilter } from "./dataTableModel";
@@ -10,6 +10,7 @@ import type {
   DataTableFilter,
   DataTableInstance,
   DataTableRow,
+  DataTableServerPagination,
   DataTableState,
 } from "./DataTable.types";
 
@@ -29,6 +30,7 @@ type DataTableInstanceOptions<T extends object> = Pick<
   defaultColDef: NonNullable<DataTableContentProps<T>["defaultColDef"]>;
   paginationPageSize: number;
   pagination: boolean;
+  serverPagination?: DataTableServerPagination;
   patches: Record<string, { source: T; data: T }>;
   alignment: React.ContextType<typeof DataTableAlignmentContext>;
   isPrinting: boolean;
@@ -49,6 +51,7 @@ export function useDataTableInstance<T extends object>({
   externalFilter,
   rowSelection,
   pagination,
+  serverPagination,
   renderSubComponent,
   getRowCanExpand,
   onQuickFilterTextChange,
@@ -169,7 +172,6 @@ export function useDataTableInstance<T extends object>({
     enableRowSelection: row => !!rowSelection && (rowSelection.isRowSelectable?.(row.original) ?? true),
     enableMultiRowSelection: rowSelection?.mode === "multiRow",
     enableSubRowSelection: false,
-    manualPagination: !pagination,
     getColumnCanGlobalFilter: column => {
       const definition = definitionsById.get(column.id);
       return !!definition && (!!definition.field || !!definition.valueGetter);
@@ -182,6 +184,13 @@ export function useDataTableInstance<T extends object>({
         .includes(String(value).toLocaleLowerCase());
     },
     ...tableOptions,
+    manualPagination: !!serverPagination || !pagination,
+    rowCount: serverPagination?.rowCount,
+    pageCount: serverPagination?.pageCount,
+    onPaginationChange: updater => {
+      if (serverPagination) serverPagination.onChange(functionalUpdate(updater, table.atoms.pagination.get()));
+      else (tableOptions?.onPaginationChange ?? makeStateUpdater("pagination", table))(updater);
+    },
     getRowCanExpand: row =>
       !!renderSubComponent && tableOptions?.enableExpanding !== false && (getRowCanExpand?.(row) ?? tableOptions?.getRowCanExpand?.(row) ?? true),
     features: dataTableFeatures,
@@ -192,6 +201,7 @@ export function useDataTableInstance<T extends object>({
     state: {
       ...alignment?.state,
       ...tableOptions?.state,
+      ...(serverPagination && { pagination: serverPagination.state }),
       columnSizing: effectiveSizing,
       columnVisibility: effectiveVisibility,
       columnFilters: effectiveFilters,

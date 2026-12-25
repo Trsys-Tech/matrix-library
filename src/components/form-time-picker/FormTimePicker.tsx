@@ -74,7 +74,7 @@ const FormTimePicker = <TFieldValues extends FieldValues, TName extends FieldPat
           <FormItem {...formItemProps}>
             <FormLabel {...(slotProps?.formLabelProps ?? {})}>
               {label}
-              {required && <span className="mtx-text-danger mtx-text-sm mtx-leading-4">*</span>}
+              {required && <span className="mtx-text-danger mtx-text-sm mtx-leading-3">*</span>}
             </FormLabel>
             <FormControl {...(slotProps?.formControlProps ?? {})}>
               <TimePicker

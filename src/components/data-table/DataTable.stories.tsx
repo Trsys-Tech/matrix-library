@@ -523,6 +523,65 @@ export const SelectFilters: Story = {
   },
 };
 
+const serverPaginationColumns: DataTableColumnDef<Vehicle>[] = [
+  { field: "make", headerName: "Make", flex: 1, sortable: false },
+  { field: "model", headerName: "Model", flex: 1, sortable: false },
+];
+
+function ServerPaginationExample() {
+  const [pagination, setPagination] = React.useState<DataTableState["pagination"]>({ pageIndex: 0, pageSize: 5 });
+  const [result, setResult] = React.useState<{ pagination: DataTableState["pagination"]; rows: Vehicle[]; rowCount: number }>();
+
+  React.useEffect(() => {
+    // Simulate an API returning one page and the total number of rows.
+    const timer = setTimeout(() => {
+      const start = pagination.pageIndex * pagination.pageSize;
+      setResult({ pagination, rows: rows.slice(start, start + pagination.pageSize), rowCount: rows.length });
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [pagination]);
+
+  return (
+    <div className="mtx-h-96 mtx-p-4">
+      <DataTable>
+        <DataTableContent
+          rowData={result?.rows}
+          columnDefs={serverPaginationColumns}
+          loading={result?.pagination !== pagination}
+          pagination={{ state: pagination, rowCount: result?.rowCount ?? 0, onChange: setPagination }}
+          paginationPageSizeSelector={[5, 10, 25]}
+          virtualize={false}
+        />
+      </DataTable>
+    </div>
+  );
+}
+
+export const ServerPagination: Story = {
+  parameters: { docs: { source: { code: storySources.ServerPagination } } },
+  render: () => <ServerPaginationExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    const nextPage = canvas.getByRole("button", { name: "Next page" });
+    await expect(nextPage).toBeDisabled();
+    await waitFor(() => expect(canvas.getByRole("gridcell", { name: "Model Y" })).toBeVisible());
+
+    await userEvent.click(nextPage);
+    await waitFor(() => expect(canvas.getByRole("gridcell", { name: "Juke" })).toBeVisible());
+    await expect(canvas.getByText("Page 2 of 6")).toBeVisible();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Last page" }));
+    await waitFor(() => expect(canvas.getByRole("gridcell", { name: "Taycan Cross Turismo" })).toBeVisible());
+    await expect(nextPage).toBeDisabled();
+
+    await userEvent.click(canvas.getByRole("combobox", { name: /Rows per page/ }));
+    await userEvent.click(body.getByRole("option", { name: /^10$/ }));
+    await waitFor(() => expect(canvas.getByRole("gridcell", { name: "XC40 Recharge" })).toBeVisible());
+    await expect(canvas.getByText("Page 3 of 3")).toBeVisible();
+  },
+};
+
 const externalColumns: DataTableColumnDef<Vehicle>[] = columns.map(column => {
   const field = (["make", "bodyStyle", "color"] as const).find(field => field === column.field);
   if (field === undefined) return column;
@@ -592,14 +651,12 @@ function ExternalDataExample() {
           columnDefs={externalColumns}
           loading={loading}
           virtualize={false}
-          pagination
+          pagination={{ state: pagination, rowCount: result.total, onChange: setPagination }}
           paginationPageSizeSelector={[5, 10, 25]}
           tableOptions={{
             manualFiltering: true,
             manualSorting: true,
-            manualPagination: true,
-            rowCount: result.total,
-            state: { columnFilters, sorting, pagination },
+            state: { columnFilters, sorting },
             onColumnFiltersChange: updater => {
               setColumnFilters(updater);
               resetPage();
@@ -608,7 +665,6 @@ function ExternalDataExample() {
               setSorting(updater);
               resetPage();
             },
-            onPaginationChange: setPagination,
           }}
         />
       </DataTable>
@@ -647,7 +703,8 @@ export const ExternalData: Story = {
     await waitFor(() => expect(canvas.getByText("No rows to display")).toBeVisible());
     await userEvent.click(canvas.getByRole("button", { name: "Clear search" }));
     await waitFor(() => expect(canvas.getByRole("gridcell", { name: "500" })).toBeVisible());
-    await userEvent.selectOptions(canvas.getByRole("combobox", { name: "Rows per page" }), "10");
+    await userEvent.click(canvas.getByRole("combobox", { name: /Rows per page/ }));
+    await userEvent.click(body.getByRole("option", { name: /^10$/ }));
     await waitFor(() => expect(canvas.getByText("Page 1 of 3")).toBeVisible());
   },
 };

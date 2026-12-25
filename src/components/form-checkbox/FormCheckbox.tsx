@@ -58,7 +58,7 @@ const FormCheckbox = <TFieldValues extends FieldValues, TName extends FieldPath<
             </FormControl>
             <FormLabel {...(slotProps?.formLabelProps ?? {})} className={cn("mtx-text-text", slotProps?.formLabelProps?.className)}>
               {label}
-              {required && <span className="mtx-text-danger mtx-text-sm mtx-leading-4">*</span>}
+              {required && <span className="mtx-text-danger mtx-text-sm mtx-leading-3">*</span>}
             </FormLabel>
             <FormMessage {...(slotProps?.formMessageProps ?? {})} />
           </FormItem>

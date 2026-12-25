@@ -362,6 +362,7 @@ export type {
   DataTableApi,
   DataTableInstance,
   DataTableState,
+  DataTableServerPagination,
   DataTableFeatures,
   DataTableRow,
   DataTableCellParams,
