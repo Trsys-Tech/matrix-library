@@ -48,7 +48,7 @@ function DataTableContentInner<T extends object>(
     rowClassRules,
     pinnedTopRowData = emptyRows,
     pinnedBottomRowData = emptyRows,
-    pagination = false,
+    pagination: paginationOption = false,
     paginationPageSize = 25,
     paginationPageSizeSelector = [10, 25, 50, 100],
     virtualize = true,
@@ -97,6 +97,9 @@ function DataTableContentInner<T extends object>(
   const viewportOverflow = naturalHeight ? "visible" : (containerStyle?.overflow ?? "auto");
   const viewportOverflowX = isPrinting ? "visible" : suppressHorizontalScroll ? "hidden" : containerStyle?.overflowX;
   const searchText = quickFilterText ?? tableOptions?.state?.globalFilter ?? (hasSearch ? search : initialSearch);
+  const pagination = !!paginationOption;
+  const serverPagination = typeof paginationOption === "object" ? paginationOption : undefined;
+  const usesServerPagination = !!serverPagination;
   const showCheckboxes = !!rowSelection && rowSelection.checkboxes !== false && !isPrinting;
   const showExpanders = !!renderSubComponent && !isPrinting;
   const expanderWidth = showExpanders ? 44 : 0;
@@ -111,6 +114,7 @@ function DataTableContentInner<T extends object>(
     externalFilter,
     rowSelection,
     pagination,
+    serverPagination,
     renderSubComponent,
     getRowCanExpand,
     onQuickFilterTextChange,
@@ -182,7 +186,6 @@ function DataTableContentInner<T extends object>(
     useVirtualRows,
     loading,
     pagination,
-    serverPagination: tableOptions?.manualPagination === true,
   });
   runtime.current = {
     table,
@@ -195,7 +198,6 @@ function DataTableContentInner<T extends object>(
     useVirtualRows,
     loading,
     pagination,
-    serverPagination: tableOptions?.manualPagination === true,
   };
   const { handlers: columnDragHandlers, pointerDropCount } = useDataTableColumnDrag({
     loading,
@@ -268,7 +270,7 @@ function DataTableContentInner<T extends object>(
       return entries.length === Object.keys(previous).length ? previous : Object.fromEntries(entries);
     });
     const current = runtime.current.table;
-    if (!runtime.current.serverPagination) {
+    if (!usesServerPagination) {
       // Locally owned datasets can discard deleted identities. Server pages retain unloaded selection IDs.
       const selection = current.atoms.rowSelection.get();
       const entries = Object.entries(selection).filter(([id]) => sourcesById.has(id));
@@ -278,7 +280,7 @@ function DataTableContentInner<T extends object>(
       const bottom = pinning.bottom?.filter(id => sourcesById.has(id));
       if (top?.length !== pinning.top?.length || bottom?.length !== pinning.bottom?.length) current.setRowPinning({ top, bottom });
     }
-  }, [sourcesById, api]);
+  }, [sourcesById, api, usesServerPagination]);
 
   const navigableRows = [...topRows, ...centerRows, ...bottomRows];
   const displayedIds = [

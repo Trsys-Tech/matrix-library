@@ -1,11 +1,12 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { DataTable, DataTableContent } from "../../src/components/data-table/DataTable";
 import { DataTableAlignment } from "../../src/components/data-table/DataTableAlignment";
 import { DataTableRefreshAction } from "../../src/components/data-table/DataTableActions";
-import type { DataTableApi } from "../../src/components/data-table/DataTable.types";
+import type { DataTableApi, DataTableContentProps } from "../../src/components/data-table/DataTable.types";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "../../src/components/dialog/Dialog";
 
 let root: ReturnType<typeof createRoot>;
 let container: HTMLDivElement;
@@ -215,7 +216,8 @@ test("discards drafts when navigating, resizing the page, or refreshing", async 
 
   expect(ref.current!.startEditingRow(2)).toBe(true);
   await editor.fill("Second draft");
-  await page.getByRole("combobox", { name: "Rows per page" }).selectOptions("2");
+  await page.getByRole("combobox", { name: /Rows per page/ }).click();
+  await page.getByRole("option", { name: "2", exact: true }).click();
   await expect.element(editor).not.toBeInTheDocument();
 
   expect(ref.current!.startEditingRow(1)).toBe(true);
@@ -225,6 +227,245 @@ test("discards drafts when navigating, resizing the page, or refreshing", async 
   expect(refresh).toHaveBeenCalledTimes(1);
   expect(cancel.mock.calls.map(([event]) => event.data.name)).toEqual(["First draft", "Second draft", "Refresh draft"]);
   expect(commit).not.toHaveBeenCalled();
+});
+
+test("server pagination requests changes while the caller owns the current page", async () => {
+  const onChange = vi.fn();
+  const rows = Array.from({ length: 7 }, (_, index) => ({ id: index + 1, name: `Item ${index + 1}` }));
+  const render = (pagination: DataTableContentProps<Item>["pagination"], rowData: Item[]) => (
+    <DataTable style={{ height: 300 }}>
+      <DataTableContent rowData={rowData} columnDefs={columns} pagination={pagination} paginationPageSize={2} paginationPageSizeSelector={[2, 4]} />
+    </DataTable>
+  );
+  mount(render({ state: { pageIndex: 1, pageSize: 2 }, rowCount: 7, onChange }, rows.slice(2, 4)));
+
+  await expect.element(page.getByRole("gridcell", { name: "Item 3" })).toBeVisible();
+  await expect.element(page.getByText("3 to 4 of 7")).toBeVisible();
+  expect(onChange).not.toHaveBeenCalled();
+  await page.getByRole("button", { name: "Next page" }).click();
+  await page.getByRole("button", { name: "Last page" }).click();
+  await page.getByRole("button", { name: "Previous page" }).click();
+  await page.getByRole("button", { name: "First page" }).click();
+  await page.getByRole("combobox", { name: /Rows per page/ }).click();
+  await page.getByRole("option", { name: "4", exact: true }).click();
+  expect(onChange.mock.calls).toEqual([
+    [{ pageIndex: 2, pageSize: 2 }],
+    [{ pageIndex: 3, pageSize: 2 }],
+    [{ pageIndex: 0, pageSize: 2 }],
+    [{ pageIndex: 0, pageSize: 2 }],
+    [{ pageIndex: 0, pageSize: 4 }],
+  ]);
+  await expect.element(page.getByText("Page 2 of 4")).toBeVisible();
+
+  root.render(render(true, rows.slice(0, 3)));
+  await expect.element(page.getByText("Page 1 of 2")).toBeVisible();
+  await page.getByRole("button", { name: "Next page" }).click();
+  await expect.element(page.getByText("Page 2 of 2")).toBeVisible();
+  expect(onChange).toHaveBeenCalledTimes(5);
+});
+
+test("shows the page without a global row range when the server only supplies a page count", async () => {
+  const rows = [{ id: 2, name: "Second" }];
+  const onChange = vi.fn();
+  const render = (pageIndex: number) => (
+    <DataTable style={{ height: 300 }}>
+      <DataTableContent rowData={rows} columnDefs={columns} pagination={{ state: { pageIndex, pageSize: 1 }, pageCount: 3, onChange }} />
+    </DataTable>
+  );
+  mount(render(1));
+  await expect.element(page.getByText("Page 2 of 3")).toBeVisible();
+  await expect.element(page.getByText(/^\d+ to \d+ of \d+$/)).not.toBeInTheDocument();
+  await page.getByRole("button", { name: "Last page" }).click();
+  expect(onChange).toHaveBeenCalledExactlyOnceWith({ pageIndex: 2, pageSize: 1 });
+  await expect.element(page.getByText("Page 2 of 3")).toBeVisible();
+  root.render(render(2));
+  await expect.element(page.getByText("Page 3 of 3")).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Last page" })).toBeDisabled();
+});
+
+test("shows the current page without a total when the server page count is unknown", async () => {
+  const onChange = vi.fn();
+  mount(
+    <DataTable style={{ height: 300 }}>
+      <DataTableContent
+        rowData={[{ id: 2, name: "Second" }]}
+        columnDefs={columns}
+        pagination={{ state: { pageIndex: 1, pageSize: 1 }, pageCount: -1, onChange }}
+      />
+    </DataTable>,
+  );
+  await expect.element(page.getByText("Page 2", { exact: true })).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Last page" })).toBeDisabled();
+  await page.getByRole("button", { name: "Next page" }).click();
+  expect(onChange).toHaveBeenCalledExactlyOnceWith({ pageIndex: 2, pageSize: 1 });
+});
+
+test.each(["ltr", "rtl"] as const)("keeps pagination reachable and uses the table's direction in a narrow %s table", async dir => {
+  const rows = [{ id: 2, name: "Second" }];
+  const onChange = vi.fn();
+  mount(
+    <DataTable dir={dir} style={{ height: 300, width: 375, overflow: "hidden" }}>
+      <DataTableContent rowData={rows} columnDefs={columns} pagination={{ state: { pageIndex: 1, pageSize: 1 }, rowCount: 100, onChange }} />
+    </DataTable>,
+  );
+  await expect.element(page.getByText("Page 2 of 100")).toBeVisible();
+  expect(getComputedStyle(page.getByText("2 to 2 of 100").element()).direction).toBe("ltr");
+  const tableBounds = container.querySelector("[data-data-table]")!.getBoundingClientRect();
+  for (const name of ["First page", "Previous page", "Next page", "Last page"]) {
+    const control = page.getByRole("button", { name });
+    const bounds = control.element().getBoundingClientRect();
+    expect(bounds.left).toBeGreaterThanOrEqual(tableBounds.left);
+    expect(bounds.right).toBeLessThanOrEqual(tableBounds.right);
+    const transform = getComputedStyle(control.element().querySelector("svg")!).transform;
+    expect(new DOMMatrix(transform === "none" ? undefined : transform).a).toBe(dir === "rtl" ? -1 : 1);
+    await control.click();
+  }
+  expect(onChange.mock.calls).toEqual([
+    [{ pageIndex: 0, pageSize: 1 }],
+    [{ pageIndex: 0, pageSize: 1 }],
+    [{ pageIndex: 2, pageSize: 1 }],
+    [{ pageIndex: 99, pageSize: 1 }],
+  ]);
+  const trigger = page.getByRole("combobox", { name: /Rows per page/ });
+  expect(getComputedStyle(trigger.element()).direction).toBe(dir);
+  await trigger.click();
+  const menu = page.getByRole("listbox");
+  await expect.element(menu).toBeVisible();
+  expect(getComputedStyle(menu.element()).direction).toBe(dir);
+  await userEvent.keyboard("{Escape}");
+  await expect.element(trigger).toHaveFocus();
+});
+
+test("closes the page-size menu when a server refresh starts and keeps it closed when loading ends", async () => {
+  const rows = [{ id: 1, name: "First" }];
+  const onChange = vi.fn();
+  const pagination = { state: { pageIndex: 1, pageSize: 10 }, rowCount: 100, onChange };
+  const render = (loading: boolean) => (
+    <DataTable style={{ height: 300 }}>
+      <DataTableContent rowData={rows} columnDefs={columns} pagination={pagination} loading={loading} />
+    </DataTable>
+  );
+  mount(render(false));
+  const trigger = page.getByRole("combobox", { name: /Rows per page/ });
+  const option = page.getByRole("option", { name: "25", exact: true });
+  await trigger.click();
+  await expect.element(option).toBeVisible();
+
+  root.render(render(true));
+  await expect.element(option).not.toBeInTheDocument();
+  await expect.element(trigger).toBeDisabled();
+  for (const name of ["First page", "Previous page", "Next page", "Last page"]) {
+    await expect.element(page.getByRole("button", { name })).toBeDisabled();
+  }
+  expect(onChange).not.toHaveBeenCalled();
+
+  root.render(render(false));
+  await expect.element(trigger).toBeEnabled();
+  await expect.element(trigger).toHaveAttribute("aria-expanded", "false");
+  await trigger.click();
+  await option.click();
+  expect(onChange).toHaveBeenCalledExactlyOnceWith({ pageIndex: 0, pageSize: 25 });
+});
+
+test("supports keyboard and pointer page-size selection inside a native modal", async () => {
+  const rows = [{ id: 1, name: "First" }];
+  const onChange = vi.fn();
+  mount(
+    <dialog
+      aria-label="Paginated results"
+      ref={dialog => {
+        if (dialog && !dialog.open) dialog.showModal();
+      }}
+    >
+      <DataTable style={{ height: 300, width: 350 }}>
+        <DataTableContent rowData={rows} columnDefs={columns} pagination={{ state: { pageIndex: 0, pageSize: 10 }, rowCount: 100, onChange }} />
+      </DataTable>
+    </dialog>,
+  );
+  const dialog = page.getByRole("dialog", { name: "Paginated results" });
+  const trigger = dialog.getByRole("combobox", { name: /Rows per page/ });
+  await expect.element(trigger).toBeVisible();
+  (trigger.element() as HTMLButtonElement).focus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(dialog.getByRole("option", { name: "10", exact: true })).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(trigger).toHaveFocus();
+  await expect.element(dialog).toBeVisible();
+
+  await userEvent.keyboard("{Enter}");
+  await expect.element(dialog.getByRole("option", { name: "10", exact: true })).toHaveFocus();
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(dialog.getByRole("option", { name: "25", exact: true })).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(trigger).toHaveFocus();
+  expect(onChange).toHaveBeenCalledExactlyOnceWith({ pageIndex: 0, pageSize: 25 });
+
+  await trigger.click();
+  await dialog.getByRole("option", { name: "50", exact: true }).click();
+  expect(onChange).toHaveBeenCalledTimes(2);
+  expect(onChange).toHaveBeenLastCalledWith({ pageIndex: 0, pageSize: 50 });
+});
+
+test("keeps the page-size menu clickable above a layered Matrix dialog", async () => {
+  const rows = [{ id: 1, name: "First" }];
+  const onChange = vi.fn();
+  mount(
+    <Dialog defaultOpen>
+      <DialogContent className="mtx-z-[100] mtx-pb-36">
+        <DialogTitle>Paginated results</DialogTitle>
+        <DialogDescription>Choose how many rows to show.</DialogDescription>
+        <DataTable style={{ height: 240 }}>
+          <DataTableContent rowData={rows} columnDefs={columns} pagination={{ state: { pageIndex: 0, pageSize: 10 }, rowCount: 100, onChange }} />
+        </DataTable>
+      </DialogContent>
+    </Dialog>,
+  );
+  const dialog = page.getByRole("dialog", { name: "Paginated results" });
+  const trigger = dialog.getByRole("combobox", { name: /Rows per page/ });
+  await trigger.click();
+  await dialog.getByRole("option", { name: "25", exact: true }).click();
+
+  expect(onChange).toHaveBeenCalledExactlyOnceWith({ pageIndex: 0, pageSize: 25 });
+  await expect.element(trigger).toHaveFocus();
+});
+
+test("keeps a long page-size menu scrollable and clickable within a scrollable Matrix dialog", async () => {
+  const onChange = vi.fn();
+  mount(
+    <Dialog defaultOpen>
+      <DialogContent className="mtx-z-[100] mtx-overflow-auto">
+        <DialogTitle>Scrollable results</DialogTitle>
+        <DialogDescription>Choose how many rows to show.</DialogDescription>
+        <DataTable style={{ height: 180 }}>
+          <DataTableContent
+            rowData={[{ id: 1, name: "First" }]}
+            columnDefs={columns}
+            pagination={{ state: { pageIndex: 0, pageSize: 10 }, rowCount: 100, onChange }}
+            paginationPageSizeSelector={Array.from({ length: 20 }, (_, index) => (index + 1) * 10)}
+          />
+        </DataTable>
+      </DialogContent>
+    </Dialog>,
+  );
+  const dialog = page.getByRole("dialog", { name: "Scrollable results" });
+  const trigger = dialog.getByRole("combobox", { name: /Rows per page/ });
+  await trigger.click();
+  const menu = dialog.getByRole("listbox");
+  await expect.element(menu).toBeVisible();
+  await expect
+    .poll(() => {
+      const bounds = dialog.element().getBoundingClientRect();
+      const menuBounds = menu.element().getBoundingClientRect();
+      return menuBounds.top >= bounds.top && menuBounds.bottom <= bounds.bottom;
+    })
+    .toBe(true);
+
+  const viewport = menu.element().querySelector("[data-radix-select-viewport]")!;
+  await menu.wheel({ delta: { y: 600 }, times: 2 });
+  await expect.poll(() => viewport.scrollTop).toBeGreaterThan(0);
+  await menu.getByRole("option", { name: "200", exact: true }).click();
+  expect(onChange).toHaveBeenCalledExactlyOnceWith({ pageIndex: 0, pageSize: 200 });
+  await expect.element(trigger).toHaveFocus();
 });
 
 test("confines loading to the rows and disables dimmed header and pagination controls", async () => {
@@ -243,8 +484,7 @@ test("confines loading to the rows and disables dimmed header and pagination con
             columnDefs={[{ ...columns[0], filter: "text", resizable: true }]}
             onEditCancel={cancel}
             rowSelection={{ mode: "multiRow" }}
-            pagination
-            tableOptions={{ manualPagination: true, rowCount: 100 }}
+            pagination={{ state: { pageIndex: 0, pageSize: 25 }, rowCount: 100, onChange: () => {} }}
             loading={loading}
           />
         </DataTable>
@@ -255,7 +495,7 @@ test("confines loading to the rows and disables dimmed header and pagination con
   const sort = page.getByRole("button", { name: "Sort Name" });
   const menu = page.getByRole("button", { name: "Column options name" });
   const next = page.getByRole("button", { name: "Next page" });
-  const size = page.getByRole("combobox", { name: "Rows per page" });
+  const size = page.getByRole("combobox", { name: /Rows per page/ });
   const toggle = page.getByRole("button", { name: "Toggle loading" });
   await expect.element(sort).toBeEnabled();
   expect(ref.current!.startEditingRow(1)).toBe(true);
@@ -277,7 +517,7 @@ test("confines loading to the rows and disables dimmed header and pagination con
   const overlay = container.querySelector('[role="status"]')!.getBoundingClientRect();
   expect(container.querySelector("[data-data-table-viewport]")!.contains(container.querySelector('[role="status"]'))).toBe(true);
   const header = container.querySelector('[role="columnheader"][data-column-id="name"]')!.parentElement!;
-  const pagination = container.querySelector('[aria-label="Next page"]')!.parentElement!;
+  const pagination = container.querySelector('[aria-label="Next page"]')!.closest("[data-print-hidden]")!;
   expect(overlay.top).toBeCloseTo(header.getBoundingClientRect().bottom, 0);
   expect(overlay.bottom).toBeLessThanOrEqual(pagination.getBoundingClientRect().top);
   expect(Number(getComputedStyle(header).opacity)).toBeLessThan(1);

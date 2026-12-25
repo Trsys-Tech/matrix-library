@@ -244,12 +244,15 @@ type SelectScrollDownButtonProps = React.ComponentProps<typeof SelectScrollDownB
 
 const SelectContent = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content>
->(({ className, children, position = "popper", ...props }, ref) => {
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content> & {
+    /** The element that hosts the dropdown portal. Defaults to document.body. */
+    portalContainer?: SelectPrimitive.SelectPortalProps["container"];
+  }
+>(({ className, children, position = "popper", portalContainer, ...props }, ref) => {
   const { loadError } = React.useContext(SelectContext);
 
   return (
-    <SelectPrimitive.Portal>
+    <SelectPrimitive.Portal container={portalContainer}>
       <SelectPrimitive.Content
         ref={ref}
         className={cn(

@@ -181,14 +181,24 @@ test("pagination slices rows while print layout expands the complete filtered re
   assert.notMatch(html, /Rows per page|Column options|Resize name|Select row/);
 });
 
-test("manual pagination trusts the supplied page and server total", () => {
+test("unlimited client pagination shows the full row range", () => {
+  const html = render({ pagination: true, paginationPageSize: Infinity });
+  assert.deepEqual(ids(html), ["a", "b", "c"]);
+  assert.include(html, "1 to 3 of 3");
+});
+
+test.each([
+  { total: { rowCount: 100 }, rowRange: "31 to 40 of 100" },
+  { total: { pageCount: 10 }, rowRange: undefined },
+])("server pagination trusts the supplied page and total $total", ({ total, rowRange }) => {
   const html = render({
-    pagination: true,
     rowData: [rows[1]],
-    tableOptions: { manualPagination: true, rowCount: 100, state: { pagination: { pageIndex: 3, pageSize: 10 } } },
+    pagination: { ...total, state: { pageIndex: 3, pageSize: 10 }, onChange: vi.fn() },
   });
   assert.deepEqual(ids(html), ["b"]);
   assert.match(html, /Page 4 of 10/);
+  if (rowRange) assert.include(html, rowRange);
+  else assert.notMatch(html, /\d+ to \d+ of \d+/);
 });
 
 test("native controlled global filtering is honored and quickFilterText takes precedence", () => {
@@ -244,10 +254,16 @@ test("external processing trusts supplied rows and emits controlled filter, sort
     columnFilters: [{ id: "name", value: { operator: "equals", value: "not loaded" } }],
     globalFilter: "not loaded",
     sorting: [{ id: "price", desc: false }],
-    pagination: { pageIndex: 2, pageSize: 10 },
   };
+  const paginationState = { pageIndex: 2, pageSize: 10 };
   const html = render({
-    pagination: true,
+    pagination: {
+      state: paginationState,
+      rowCount: 100,
+      onChange: next => {
+        requests.pagination = next;
+      },
+    },
     externalFilter: () => false,
     columnDefs: columns.map(column => ({
       ...column,
@@ -259,8 +275,6 @@ test("external processing trusts supplied rows and emits controlled filter, sort
     tableOptions: {
       manualFiltering: true,
       manualSorting: true,
-      manualPagination: true,
-      rowCount: 100,
       state,
       onColumnFiltersChange: updater => {
         requests.columnFilters = functionalUpdate(updater, state.columnFilters);
@@ -270,9 +284,6 @@ test("external processing trusts supplied rows and emits controlled filter, sort
       },
       onSortingChange: updater => {
         requests.sorting = functionalUpdate(updater, state.sorting);
-      },
-      onPaginationChange: updater => {
-        requests.pagination = functionalUpdate(updater, state.pagination);
       },
     },
   });
@@ -290,7 +301,7 @@ test("external processing trusts supplied rows and emits controlled filter, sort
   assert.deepEqual(requests.pagination, { pageIndex: 3, pageSize: 10 });
   table.setPageSize(25);
   assert.deepEqual(requests.pagination, { pageIndex: 0, pageSize: 25 });
-  assert.deepEqual(table.atoms.pagination.get(), state.pagination);
+  assert.deepEqual(table.atoms.pagination.get(), paginationState);
   assert.deepEqual(table.atoms.sorting.get(), state.sorting);
 });
 
@@ -329,8 +340,8 @@ test("select all preserves selected rows outside the filtered or current-page sc
   let api!: DataTableApi<TestRow>;
   render({
     rowSelection: { mode: "multiRow" },
-    pagination: true,
-    tableOptions: { manualPagination: true, initialState: { rowSelection: { unloaded: true } } },
+    pagination: { state: { pageIndex: 0, pageSize: 25 }, rowCount: 100, onChange: vi.fn() },
+    tableOptions: { initialState: { rowSelection: { unloaded: true } } },
     columnDefs: [
       {
         field: "name",

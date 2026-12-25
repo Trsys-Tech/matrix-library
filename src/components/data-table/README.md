@@ -158,9 +158,20 @@ const [query, setQuery] = React.useState("");
 
 External action search does not require `manualFiltering`; column filters continue to work locally. Existing `quickFilterText` or native global-filter state still applies independently, so leave it empty when the API handles global search.
 
-For server pages, set `pagination`, `tableOptions.manualPagination=true`, and supply `rowCount` or `pageCount`; return only the fetched page in `rowData`. Server sorting/filtering through native table state also require `manualSorting`/`manualFiltering` and the corresponding controlled state/callbacks to drive your fetches. Manual modes trust the supplied records and never fetch data themselves. Pinned/selected row objects and printed data can only materialize records currently loaded in the client.
+## Pagination
 
-Use the existing native callbacks to call your API or update the query state used by your fetching library:
+Pass `pagination` to paginate the rows already in `rowData`. Use `paginationPageSize` to set the initial page size and `paginationPageSizeSelector` to set the available sizes.
+
+For server pagination, pass the fetched page in `rowData` and configure `pagination` with the current `state` (`{ pageIndex, pageSize }`), `onChange`, and either `rowCount` or `pageCount`.
+
+- `pagination={{ state, rowCount, onChange }}` uses the total matching rows to calculate the page count and display the row range.
+- `pagination={{ state, pageCount, onChange }}` uses the total pages for the current page size and displays just the page indicator. If the total is unknown, pass `pageCount: -1` to show the current page, allow Next, and disable Last.
+
+The index is zero-based. Navigation and page-size changes call `onChange` with the requested state. Update that state in the caller and use it to fetch the page and its total. Changing page size keeps the previous page's first row in view when possible. Pass `loading` while fetching to disable the controls.
+
+Use `manualSorting` and `manualFiltering` with controlled state and callbacks to apply sorting and filtering across the full server dataset. Pinned and selected row objects and printed data can only include rows currently loaded in the client.
+
+This example updates query state for pagination, sorting, and filtering.
 
 ```tsx
 const [columnFilters, setColumnFilters] = React.useState<DataTableState["columnFilters"]>([]);
@@ -185,16 +196,13 @@ const serverColumns: DataTableColumnDef<Vehicle>[] = [
     rowData={result.rows}
     columnDefs={serverColumns}
     loading={loading}
-    pagination
+    pagination={{ state: pagination, rowCount: result.total, onChange: setPagination }}
     tableOptions={{
       manualFiltering: true,
       manualSorting: true,
-      manualPagination: true,
-      rowCount: result.total,
-      state: { columnFilters, sorting, pagination },
+      state: { columnFilters, sorting },
       onColumnFiltersChange: updater => { setColumnFilters(updater); resetPage(); },
       onSortingChange: updater => { setSorting(updater); resetPage(); },
-      onPaginationChange: setPagination,
     }}
   />
 </DataTable>;
